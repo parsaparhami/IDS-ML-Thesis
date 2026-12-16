@@ -180,3 +180,13 @@ The plan's 2,830,743 flows is the count after the empty rows are removed. The fi
 `data/processed/identified_flows.parquet` (2,827,876 rows, 74 columns, identifiers kept) is the official starting point for all experiments. `data/processed/clean_flows.parquet` (68 columns, no identifiers) is legacy and must not be used or overwritten.
 
 The identifier columns (`Flow ID`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`, `Protocol`, `Timestamp`) are used only to build five-tuple groups and are never model features. The only code that still references the legacy file is the historical backup notebook `notebooks/backups/01_dataset_inspection_before_cleanup.ipynb`, which must not be run.
+
+## Grouping statistics (identified_flows.parquet)
+
+Measured on 2026-12-16 with `scripts/measure_groups.py` (read-only; output saved in `results/group_stats.txt`). Features: the default 67 columns of `data.load()` (Destination Port included).
+
+- Distinct five-tuple groups: 1,456,266. Groups with exactly 1 flow: 983,760.
+- Flows per group: min 1, median 1, mean 1.94, 90th percentile 2, 99th percentile 17, max 1,184. Five largest groups: 1,184, 523, 484, 480, 444.
+- Rows whose 67 features duplicate an earlier row: 307,618, in 95,405 distinct duplicate groups.
+- Duplicate groups containing more than one label: 696.
+- Not yet investigated: what the 696 conflicting groups represent, and how these counts change with Destination Port dropped.

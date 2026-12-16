@@ -1,0 +1,12 @@
+Distinct five-tuple groups: 1,456,266
+Groups with exactly 1 flow: 983,760
+Minimum flows per group: 1
+Median flows per group: 1.000
+Mean flows per group: 1.941868
+90th percentile flows per group: 2.000
+99th percentile flows per group: 17.000
+Maximum flows per group: 1,184
+Five largest group sizes: 1,184, 523, 484, 480, 444
+Rows duplicate of an earlier X row: 307,618
+Distinct duplicate X groups: 95,405
+Duplicate X groups with multiple labels: 696
