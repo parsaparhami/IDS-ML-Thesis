@@ -1,0 +1,22 @@
+Loader time: 12.502120 seconds
+Loaded rows: 2,827,876; X shape: (2827876, 67)
+
+Random stratified split (seed=42): 10.571502 seconds
+train: 1,696,725 rows (60.000%)
+val: 565,575 rows (20.000%)
+test: 565,576 rows (20.000%)
+Group overlap: {'train_test': 167823, 'train_val': 168227, 'val_test': 86864}
+Rare-label counts:
+Infiltration: {'train': 22, 'val': 7, 'test': 7}
+Web Attack - Sql Injection: {'train': 13, 'val': 4, 'test': 4}
+Heartbleed: {'train': 7, 'val': 2, 'test': 2}
+
+Group split (seed=42): 640.583491 seconds
+train: 1,696,738 rows (60.000%)
+val: 565,578 rows (20.000%)
+test: 565,560 rows (19.999%)
+Group overlap: {'train_test': 0, 'train_val': 0, 'val_test': 0}
+Rare-label counts:
+Infiltration: {'train': 24, 'val': 5, 'test': 7}
+Web Attack - Sql Injection: {'train': 12, 'val': 4, 'test': 5}
+Heartbleed: {'train': 11, 'val': 0, 'test': 0}
