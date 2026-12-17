@@ -134,3 +134,16 @@ Final column drop list (11 total): Fwd Header Length.1,
 Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count,
 Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate,
 Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate.
+
+## 2026-12-17 - First end-to-end cell (reference configuration)
+
+Code: `src/split.py`, `src/metrics.py`, `run.py`, `configs/ref_rf_group.yaml`; 25 unit tests pass. Reference configuration: duplicates removed, Destination Port dropped (66 features), group-by-five-tuple split, class weights "balanced", Random Forest with 100 trees.
+
+Decisions made:
+- Duplicate rule: a row is a duplicate if all 66 features AND the label match an earlier row (first one kept). Rows with identical features but different labels are both kept, so label conflicts stay visible. With Destination Port dropped this removes 594,350 of 2,827,876 rows (21%), leaving 2,233,526. With the port included, only 307,618 rows were feature-duplicates, so the port was separating many otherwise identical flows.
+- Split: 60/20/20 train/validation/test. This run is scored on the VALIDATION set only; the test set is not touched until the end.
+- Primary metrics are binary (BENIGN vs attack): macro-F1 over the two classes, Average Precision (AP, not trapezoidal PR-AUC), False Positive Rate at True Positive Rate 0.95 (FPR@TPR95), and the 2x2 confusion matrix. A separate multiclass macro-F1 function exists for the secondary 7-class task.
+
+Result (seed 42, stratified 500,000-row subsample, validation set, NOT a reportable result): macro-F1 0.9967, AP 0.9994, FPR@TPR95 3.5e-05, confusion matrix [[84838, 96], [75, 14991]]. Group overlap between train/validation/test: 0. Fit time 17.6 s on 300,000 training rows; inference 0.46 s.
+
+Notes: the group split takes about 640 s on the full data (10.6 s for the random split), so splits must be cached per seed before the many-run stages. Heartbleed lands 11/0/0 in train/val/test under the group split and cannot be evaluated; this is reported, not fixed.
