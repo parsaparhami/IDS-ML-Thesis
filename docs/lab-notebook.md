@@ -147,3 +147,17 @@ Decisions made:
 Result (seed 42, stratified 500,000-row subsample, validation set, NOT a reportable result): macro-F1 0.9967, AP 0.9994, FPR@TPR95 3.5e-05, confusion matrix [[84838, 96], [75, 14991]]. Group overlap between train/validation/test: 0. Fit time 17.6 s on 300,000 training rows; inference 0.46 s.
 
 Notes: the group split takes about 640 s on the full data (10.6 s for the random split), so splits must be cached per seed before the many-run stages. Heartbleed lands 11/0/0 in train/val/test under the group split and cannot be evaluated; this is reported, not fixed.
+
+## 2026-12-17 - SHAP integrated into run.py
+
+Code: `src/explain.py` (stratified explanation sample, training-drawn background sample, class-1 interventional TreeSHAP values, mean-|SHAP| ranking), `tests/test_explain.py`, `run.py --explain`. Packages added to requirements.txt: shap 0.51.0, numba 0.68.1, llvmlite 0.50.0, slicer 0.0.8, tqdm 4.70.2.
+
+Design decisions:
+- SHAP is computed with `feature_perturbation="interventional"` and `model_output="probability"`: each value is a feature's contribution to the model's attack probability. The additivity test (SHAP values plus the expected value equal predict_proba for class 1, tolerance 1e-6) passes.
+- Class 1 is selected by its position in `model.classes_`, never by a fixed column.
+- The background sample comes from the training rows only. The explained rows come from the VALIDATION set only, stratified by the binary label. The test set is not used.
+- Rankings are saved as `results/runs/<run name>_shap_ranking.csv`; the JSON result has a "shap" section with the actual sizes used.
+
+Observations (seed 42, one run each, validation set, NOT reportable results): validation macro-F1 is unchanged by adding SHAP (0.9922 on 20,000 rows, 0.9967 on 500,000). SHAP took about 32 s for 1,000 explained rows with a background of 100 on the 500,000-row subsample. Top features in both runs are backward packet-length features (Bwd Packet Length Std / Mean, Avg Bwd Segment Size; the larger run also Subflow Bwd Bytes and Init_Win_bytes_backward). Top-5 lists differ between the two runs, but the runs differ in data and sample, so this says nothing yet about stability.
+
+Open items: choose the final background size and explanation sample size (the plan says 5,000 explained rows); check how correlated the Bwd packet-length features are; build cluster-level attributions; run the noise-floor protocol (training seed, background sample, explanation sample, 10 repeats each).

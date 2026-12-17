@@ -27,6 +27,11 @@ def parse_args():
     parser.add_argument("--seed", required=True, type=int)
     parser.add_argument("--subsample", type=int)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--explain", action="store_true")
+    parser.add_argument("--background-n", type=int, default=100)
+    parser.add_argument("--explain-n", type=int, default=1000)
+    parser.add_argument("--background-seed", type=int)
+    parser.add_argument("--explain-seed", type=int)
     return parser.parse_args()
 
 
@@ -41,6 +46,16 @@ def main():
         raise ValueError("Only model: random_forest is supported")
     if config.get("split") not in {"group", "random"}:
         raise ValueError("split must be 'group' or 'random'")
+
+    requested_subsample = args.subsample if args.subsample is not None else config.get("subsample_rows")
+    name = config["name"]
+    suffix = f"_sub{requested_subsample}" if requested_subsample is not None else ""
+    output_path = PROJECT_DIR / "results" / "runs" / f"{name}_seed{args.seed}{suffix}.json"
+    ranking_path = output_path.with_name(f"{output_path.stem}_shap_ranking.csv")
+    if args.explain and not args.overwrite:
+        existing = [path for path in (output_path, ranking_path) if path.exists()]
+        if existing:
+            raise FileExistsError(f"Refusing to overwrite existing output: {existing[0]}")
 
     print("Loading processed identified-flow data...")
     X, y, groups = data.load(
@@ -61,7 +76,6 @@ def main():
         rows_after_duplicates = len(y)
     print(f"Duplicate handling: {rows_before_duplicates:,} -> {rows_after_duplicates:,} rows")
 
-    requested_subsample = args.subsample if args.subsample is not None else config.get("subsample_rows")
     actual_subsample = None
     if requested_subsample is not None:
         if requested_subsample > len(y):
@@ -107,9 +121,6 @@ def main():
     validation_metrics = metrics.compute_metrics(binary_y[val_indices], y_pred, y_score)
     inference_seconds = time.perf_counter() - inference_started
 
-    name = config["name"]
-    suffix = f"_sub{requested_subsample}" if requested_subsample is not None else ""
-    output_path = PROJECT_DIR / "results" / "runs" / f"{name}_seed{args.seed}{suffix}.json"
     if output_path.exists() and not args.overwrite:
         raise FileExistsError(f"Refusing to overwrite existing result: {output_path}")
     result = {
@@ -129,6 +140,45 @@ def main():
         "fit_seconds": float(fit_seconds),
         "inference_seconds": float(inference_seconds),
     }
+
+    if args.explain:
+        import explain
+
+        background_seed = args.seed if args.background_seed is None else args.background_seed
+        explain_seed = args.seed if args.explain_seed is None else args.explain_seed
+        print("Preparing SHAP background from training rows only...")
+        X_train = X.iloc[split_indices["train"]]
+        background = explain.draw_background(X_train, args.background_n, background_seed)
+        print("Selecting stratified explanations from validation rows only...")
+        X_val = X.iloc[val_indices]
+        y_val = binary_y[val_indices]
+        explain_indices = explain.stratified_sample_indices(y_val, args.explain_n, explain_seed)
+        X_explain = X_val.iloc[explain_indices]
+        y_explain = y_val[explain_indices]
+        print("Computing validation SHAP values...")
+        shap_started = time.perf_counter()
+        shap_values, expected_value = explain.shap_values_attack(model, background, X_explain)
+        shap_seconds = time.perf_counter() - shap_started
+        ranking = explain.mean_abs_shap_ranking(shap_values, list(X_explain.columns))
+        ranking.to_csv(ranking_path, index=False)
+        top_ten = ranking.head(10)
+        result["shap"] = {
+            "background_n": int(len(background)),
+            "explain_n": int(len(X_explain)),
+            "background_seed": int(background_seed),
+            "explain_seed": int(explain_seed),
+            "shap_seconds": float(shap_seconds),
+            "expected_value": float(expected_value),
+            "model_output": "probability",
+            "top_10_features": [
+                {"feature": row.feature, "mean_abs_shap": float(row.mean_abs_shap)}
+                for row in top_ten.itertuples(index=False)
+            ],
+        }
+        print("Top 5 SHAP features:")
+        for row in ranking.head(5).itertuples(index=False):
+            print(f"{row.feature}: {row.mean_abs_shap:.8f}")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2)

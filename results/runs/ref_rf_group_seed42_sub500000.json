@@ -39,6 +39,57 @@
       ]
     ]
   },
-  "fit_seconds": 17.601660000000265,
-  "inference_seconds": 0.45796509999854607
+  "fit_seconds": 15.850389900000664,
+  "inference_seconds": 0.4331217999988439,
+  "shap": {
+    "background_n": 100,
+    "explain_n": 1000,
+    "background_seed": 42,
+    "explain_seed": 42,
+    "shap_seconds": 31.978078500000265,
+    "expected_value": 0.17020000000000007,
+    "model_output": "probability",
+    "top_10_features": [
+      {
+        "feature": "Bwd Packet Length Std",
+        "mean_abs_shap": 0.022275389452910604
+      },
+      {
+        "feature": "Subflow Bwd Bytes",
+        "mean_abs_shap": 0.020751415270007113
+      },
+      {
+        "feature": "Avg Bwd Segment Size",
+        "mean_abs_shap": 0.020228289274134816
+      },
+      {
+        "feature": "Bwd Packet Length Mean",
+        "mean_abs_shap": 0.020129263527099567
+      },
+      {
+        "feature": "Init_Win_bytes_backward",
+        "mean_abs_shap": 0.01920468130866148
+      },
+      {
+        "feature": "Average Packet Size",
+        "mean_abs_shap": 0.01667738042902825
+      },
+      {
+        "feature": "Packet Length Mean",
+        "mean_abs_shap": 0.01469282530529112
+      },
+      {
+        "feature": "Total Length of Bwd Packets",
+        "mean_abs_shap": 0.013351127859578095
+      },
+      {
+        "feature": "Packet Length Variance",
+        "mean_abs_shap": 0.01145947625867505
+      },
+      {
+        "feature": "Packet Length Std",
+        "mean_abs_shap": 0.009598133989086332
+      }
+    ]
+  }
 }
