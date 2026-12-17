@@ -161,3 +161,18 @@ Design decisions:
 Observations (seed 42, one run each, validation set, NOT reportable results): validation macro-F1 is unchanged by adding SHAP (0.9922 on 20,000 rows, 0.9967 on 500,000). SHAP took about 32 s for 1,000 explained rows with a background of 100 on the 500,000-row subsample. Top features in both runs are backward packet-length features (Bwd Packet Length Std / Mean, Avg Bwd Segment Size; the larger run also Subflow Bwd Bytes and Init_Win_bytes_backward). Top-5 lists differ between the two runs, but the runs differ in data and sample, so this says nothing yet about stability.
 
 Open items: choose the final background size and explanation sample size (the plan says 5,000 explained rows); check how correlated the Bwd packet-length features are; build cluster-level attributions; run the noise-floor protocol (training seed, background sample, explanation sample, 10 repeats each).
+
+## 2026-12-17 - Noise-floor measurement and go/no-go decision
+
+Code: `src/stability.py`, `tests/test_stability.py` (6 tests), `scripts/noise_floor.py`. Settings: reference configuration (duplicates removed, Destination Port dropped, group split, class weights, Random Forest 100 trees), stratified 500,000-row subsample, split seed 42 (one cached split for all runs), SHAP background 100 training rows, 5,000 explained validation rows, 10 repeats per source. Seeds: training seed 100-109, background 200-209, explanation sample 300-309. Each run: about 160-180 s of SHAP; model fit about 15.5 s.
+
+Results (45 pairs per source; "min" and "p5" are the minimum and 5th percentile over pairs):
+- a_training_seed: Spearman mean 0.959, min 0.929, p5 0.942; Kendall mean 0.846, min 0.813; top-10 Jaccard mean 0.903, min 0.818.
+- b_background: Spearman mean 0.990, min 0.977; Kendall mean 0.935, min 0.900; top-10 Jaccard 1.0 in all pairs.
+- c_explanation: Spearman mean 0.999, min 0.998; Kendall mean 0.988, min 0.980; top-10 Jaccard 1.0 in all pairs.
+
+DECISION (gate criterion from thesis-plan-v2: Spearman consistently above 0.9 under reseeding): GO. The mean-|SHAP| ranking is a usable instrument for comparing configurations. Training seed is the dominant source of noise; the background and explanation samples add almost none, so 100 / 5,000 stay as the settings. The thesis proceeds on the original research question (no pivot to explanation instability).
+
+Limitations to carry into the thesis: single reference configuration; the split seed is fixed, so variation caused by different splits or training subsets is not part of this noise floor; rankings are over 66 individually ranked, partly correlated features (cluster-level attribution still to be done); 500,000-row subsample, not the full data.
+
+Next: review the script, commit, fill and freeze the artefact-criterion thresholds N and X in docs/pre-registration.md from these numbers, then the exploratory sweep.

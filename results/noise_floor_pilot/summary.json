@@ -1,0 +1,217 @@
+{
+  "settings": {
+    "config": {
+      "name": "ref_rf_group",
+      "model": "random_forest",
+      "remove_duplicates": true,
+      "include_destination_port": false,
+      "split": "group",
+      "class_weight": "balanced",
+      "n_estimators": 100,
+      "subsample_rows": null
+    },
+    "split_seed": 42,
+    "requested_subsample_size": 20000,
+    "actual_subsample_size": 20000,
+    "background_n": 50,
+    "explain_n": 200,
+    "repeats": 3,
+    "split_fingerprint": "41827f6b5d93687ebad2437e20c79659463a9f142c0a79edf4aa5bafe39a0e42"
+  },
+  "sources": {
+    "a_training_seed": {
+      "spearman": {
+        "mean": 0.9460738266708417,
+        "std": 0.002339575289417258,
+        "min": 0.9446404341926732,
+        "max": 0.9487736144452564,
+        "p5": 0.9446571339108654
+      },
+      "kendall": {
+        "mean": 0.8247086247086247,
+        "std": 0.0027972027972028024,
+        "min": 0.821911421911422,
+        "max": 0.8275058275058276,
+        "p5": 0.8221911421911422
+      },
+      "top_k_jaccard": {
+        "mean": 0.7676767676767677,
+        "std": 0.08747731351357971,
+        "min": 0.6666666666666666,
+        "max": 0.8181818181818182,
+        "p5": 0.6818181818181818
+      }
+    },
+    "b_background": {
+      "spearman": {
+        "mean": 0.9803778311240999,
+        "std": 0.0018250698669780036,
+        "min": 0.9783321156455486,
+        "max": 0.9818390564659224,
+        "p5": 0.9785951362070766
+      },
+      "kendall": {
+        "mean": 0.9024087024087023,
+        "std": 0.006208231345901527,
+        "min": 0.8955710955710955,
+        "max": 0.9076923076923076,
+        "p5": 0.8964102564102563
+      },
+      "top_k_jaccard": {
+        "mean": 0.7676767676767677,
+        "std": 0.08747731351357971,
+        "min": 0.6666666666666666,
+        "max": 0.8181818181818182,
+        "p5": 0.6818181818181818
+      }
+    },
+    "c_explanation": {
+      "spearman": {
+        "mean": 0.9920119681313713,
+        "std": 0.0008163384128901695,
+        "min": 0.991232647949066,
+        "max": 0.992860870472811,
+        "p5": 0.9913036217513831
+      },
+      "kendall": {
+        "mean": 0.9421911421911422,
+        "std": 0.0016149657879431082,
+        "min": 0.9403263403263402,
+        "max": 0.9431235431235432,
+        "p5": 0.9406060606060606
+      },
+      "top_k_jaccard": {
+        "mean": 0.8787878787878789,
+        "std": 0.10497277621629557,
+        "min": 0.8181818181818182,
+        "max": 1.0,
+        "p5": 0.8181818181818182
+      }
+    }
+  },
+  "timings_seconds": {
+    "a_training_seed/run_0": {
+      "fit_seconds": 0.3389882999999827,
+      "background_sampling_seconds": 0.0,
+      "explanation_sampling_seconds": 0.0,
+      "shap_seconds": 1.2563941000007617
+    },
+    "a_training_seed/run_1": {
+      "fit_seconds": 0.32141219999903115,
+      "background_sampling_seconds": 0.0,
+      "explanation_sampling_seconds": 0.0,
+      "shap_seconds": 1.2316587000004802
+    },
+    "a_training_seed/run_2": {
+      "fit_seconds": 0.31387160000122094,
+      "background_sampling_seconds": 0.0,
+      "explanation_sampling_seconds": 0.0,
+      "shap_seconds": 1.2134496999988187
+    },
+    "a_training_seed": {
+      "spearman": {
+        "mean": 0.9460738266708417,
+        "std": 0.0023395752894171977,
+        "min": 0.9446404341926731,
+        "max": 0.9487736144452563,
+        "p5": 0.9446571339108654
+      },
+      "kendall": {
+        "mean": 0.8247086247086247,
+        "std": 0.0027972027972028024,
+        "min": 0.821911421911422,
+        "max": 0.8275058275058276,
+        "p5": 0.8221911421911422
+      },
+      "top_k_jaccard": {
+        "mean": 0.7676767676767677,
+        "std": 0.08747731351357971,
+        "min": 0.6666666666666666,
+        "max": 0.8181818181818182,
+        "p5": 0.6818181818181818
+      }
+    },
+    "b_background/run_0": {
+      "fit_seconds": 0.0,
+      "background_sampling_seconds": 0.0006678999998257495,
+      "explanation_sampling_seconds": 0.0,
+      "shap_seconds": 1.392699600000924
+    },
+    "b_background/run_1": {
+      "fit_seconds": 0.0,
+      "background_sampling_seconds": 0.0008219999999710126,
+      "explanation_sampling_seconds": 0.0,
+      "shap_seconds": 1.368844500000705
+    },
+    "b_background/run_2": {
+      "fit_seconds": 0.0,
+      "background_sampling_seconds": 0.0008641999993415084,
+      "explanation_sampling_seconds": 0.0,
+      "shap_seconds": 1.129616199999873
+    },
+    "b_background": {
+      "spearman": {
+        "mean": 0.9803778311240999,
+        "std": 0.0018250698669779858,
+        "min": 0.9783321156455486,
+        "max": 0.9818390564659224,
+        "p5": 0.9785951362070766
+      },
+      "kendall": {
+        "mean": 0.9024087024087023,
+        "std": 0.006208231345901574,
+        "min": 0.8955710955710955,
+        "max": 0.9076923076923077,
+        "p5": 0.8964102564102563
+      },
+      "top_k_jaccard": {
+        "mean": 0.7676767676767677,
+        "std": 0.08747731351357971,
+        "min": 0.6666666666666666,
+        "max": 0.8181818181818182,
+        "p5": 0.6818181818181818
+      }
+    },
+    "c_explanation/run_0": {
+      "fit_seconds": 0.0,
+      "background_sampling_seconds": 0.0,
+      "explanation_sampling_seconds": 0.0021258000015222933,
+      "shap_seconds": 1.2946790000005421
+    },
+    "c_explanation/run_1": {
+      "fit_seconds": 0.0,
+      "background_sampling_seconds": 0.0,
+      "explanation_sampling_seconds": 0.0024788999999145744,
+      "shap_seconds": 1.2787146999999095
+    },
+    "c_explanation/run_2": {
+      "fit_seconds": 0.0,
+      "background_sampling_seconds": 0.0,
+      "explanation_sampling_seconds": 0.002299499999935506,
+      "shap_seconds": 1.319869999999355
+    },
+    "c_explanation": {
+      "spearman": {
+        "mean": 0.9920119681313713,
+        "std": 0.0008163384128901649,
+        "min": 0.991232647949066,
+        "max": 0.992860870472811,
+        "p5": 0.9913036217513831
+      },
+      "kendall": {
+        "mean": 0.9421911421911421,
+        "std": 0.0016149657879430443,
+        "min": 0.9403263403263402,
+        "max": 0.9431235431235431,
+        "p5": 0.9406060606060604
+      },
+      "top_k_jaccard": {
+        "mean": 0.8787878787878789,
+        "std": 0.10497277621629557,
+        "min": 0.8181818181818182,
+        "max": 1.0,
+        "p5": 0.8181818181818182
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "config_name": "ref_rf_group",
+  "config": {
+    "name": "ref_rf_group",
+    "model": "random_forest",
+    "remove_duplicates": true,
+    "include_destination_port": false,
+    "split": "group",
+    "class_weight": "balanced",
+    "n_estimators": 100,
+    "subsample_rows": null
+  },
+  "split_seed": 42,
+  "requested_subsample_size": 20000,
+  "actual_subsample_size": 20000,
+  "rows_after_duplicate_removal": 2233526,
+  "partition_sizes": {
+    "train": 11999,
+    "val": 4000,
+    "test": 4001
+  },
+  "fingerprint": "41827f6b5d93687ebad2437e20c79659463a9f142c0a79edf4aa5bafe39a0e42"
+}
