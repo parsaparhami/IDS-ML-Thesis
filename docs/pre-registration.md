@@ -276,3 +276,38 @@ The original committed version will not be silently rewritten.
 This document describes the planned methodology before the main experimental results are collected.
 
 Supervisor approval is pending.
+
+---
+
+## 18. Amendment 1 — Fixed artefact-criterion thresholds and clarifications
+
+**Date:** 2026-12-17. At this date no cross-configuration results exist. Only the reference configuration's noise-floor runs and ten reference-configuration seed runs (all scored on the validation set) have been examined.
+
+**Reason:** Section 10 left the numerical thresholds open until the noise-floor experiment; Section 16 requires documenting changes.
+
+### 18.1 Frozen thresholds
+
+- **N = 12** rank positions.
+- **X = 0.06** percentage points of macro-F1.
+
+Rules fixed before the numbers were computed:
+- N is the 95th percentile of absolute rank differences between two reseeded models of the reference configuration (all 66 features, all 45 pairs of the 10 training-seed noise-floor runs, 2,970 differences), rounded up. Measured: median 2, 90th percentile 9, 95th percentile 12, 99th percentile 17, maximum 26.
+- X is twice the sample standard deviation (ddof=1) of validation macro-F1 over seeds 0-9 of the reference configuration (500,000-row subsample), in percentage points, rounded up to two decimals. Measured: mean 99.7010 %, standard deviation 0.0278, twice that 0.0556, so X = 0.06.
+
+Artefact criterion with the frozen values. A feature is classified as artefact-driven only if ALL of:
+1. its mean-|SHAP| rank drops by more than 12 positions when leakage controls are applied, AND
+2. removing it (retraining without it under the controlled protocol) lowers the mean validation macro-F1 by less than 0.06 percentage points, AND
+3. no documented mechanism in the attack mechanics table predicts its relevance.
+
+Notes: ranks and macro-F1 in criteria 1 and 2 are averaged over the seeds of each configuration. N comes from single-run differences, so it is conservative. Observation, not used for any decision: among the 17 features with mean rank 20 or better, the 95th percentile of the single-run difference is 6.
+
+These thresholds will not be changed after any cross-configuration result has been seen. Any later change requires a new amendment stating its effect.
+
+### 18.2 Clarifications of earlier sections
+
+| Section | Original wording | Clarification | Effect on the study |
+|---|---|---|---|
+| 7 | PR-AUC | The metric computed is Average Precision (scikit-learn `average_precision_score`) and is reported under that name. | A summary of the same precision-recall curve; no change to the design. |
+| 5, Factor A | exact duplicate rows | A row is an exact duplicate if all model features and the label match an earlier row; the first is kept. Rows with identical features but different labels are all kept. | Label conflicts stay in the data and are reported. |
+| 8 | within-configuration noise floor | The noise-floor split is fixed (seed 42), so variation caused by different splits is not part of it. | Stated as a limitation; the noise floor covers training seed, background sample and explanation sample only. |
+| 11 | test set not used for tuning | All development runs, the noise floor and both thresholds used validation data only. The test set has not been touched. | None. |

@@ -1,0 +1,44 @@
+{
+  "config": {
+    "name": "ref_rf_group",
+    "model": "random_forest",
+    "remove_duplicates": true,
+    "include_destination_port": false,
+    "split": "group",
+    "class_weight": "balanced",
+    "n_estimators": 100,
+    "subsample_rows": null
+  },
+  "seed": 7,
+  "requested_subsample_rows": 500000,
+  "actual_subsample_rows": 500000,
+  "rows_before_duplicate_removal": 2827876,
+  "rows_after_duplicate_removal": 2233526,
+  "n_features": 66,
+  "include_destination_port": false,
+  "train_size": 300000,
+  "val_size": 100000,
+  "test_size": 100000,
+  "overlap": {
+    "train_test": 0,
+    "train_val": 0,
+    "val_test": 0
+  },
+  "metrics": {
+    "macro_f1": 0.9970533534508634,
+    "average_precision": 0.9996237232297803,
+    "fpr_at_tpr95": 2.354852762831004e-05,
+    "confusion_matrix": [
+      [
+        84837,
+        94
+      ],
+      [
+        57,
+        15012
+      ]
+    ]
+  },
+  "fit_seconds": 16.366081300002406,
+  "inference_seconds": 0.5216676000054576
+}
