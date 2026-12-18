@@ -1,0 +1,67 @@
+feature,cluster
+Flow Duration,C01
+Total Fwd Packets,C02
+Total Backward Packets,C03
+Total Length of Fwd Packets,C04
+Total Length of Bwd Packets,C05
+Fwd Packet Length Max,C04
+Fwd Packet Length Min,C06
+Fwd Packet Length Mean,C07
+Fwd Packet Length Std,C08
+Bwd Packet Length Max,C05
+Bwd Packet Length Min,C09
+Bwd Packet Length Mean,C05
+Bwd Packet Length Std,C10
+Flow Bytes/s,C11
+Flow Packets/s,C01
+Flow IAT Mean,C01
+Flow IAT Std,C12
+Flow IAT Max,C01
+Flow IAT Min,C13
+Fwd IAT Total,C14
+Fwd IAT Mean,C14
+Fwd IAT Std,C15
+Fwd IAT Max,C14
+Fwd IAT Min,C16
+Bwd IAT Total,C03
+Bwd IAT Mean,C03
+Bwd IAT Std,C17
+Bwd IAT Max,C03
+Bwd IAT Min,C18
+Fwd PSH Flags,C19
+Fwd Header Length,C02
+Bwd Header Length,C03
+Fwd Packets/s,C01
+Bwd Packets/s,C20
+Min Packet Length,C06
+Max Packet Length,C05
+Packet Length Mean,C05
+Packet Length Std,C05
+Packet Length Variance,C05
+FIN Flag Count,C21
+SYN Flag Count,C19
+RST Flag Count,C22
+PSH Flag Count,C23
+ACK Flag Count,C24
+URG Flag Count,C25
+ECE Flag Count,C22
+Down/Up Ratio,C26
+Average Packet Size,C05
+Avg Fwd Segment Size,C07
+Avg Bwd Segment Size,C05
+Subflow Fwd Packets,C02
+Subflow Fwd Bytes,C04
+Subflow Bwd Packets,C03
+Subflow Bwd Bytes,C05
+Init_Win_bytes_forward,C27
+Init_Win_bytes_backward,C28
+act_data_pkt_fwd,C29
+min_seg_size_forward,C30
+Active Mean,C31
+Active Std,C32
+Active Max,C31
+Active Min,C31
+Idle Mean,C31
+Idle Std,C32
+Idle Max,C31
+Idle Min,C31

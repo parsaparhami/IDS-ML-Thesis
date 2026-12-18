@@ -311,3 +311,20 @@ These thresholds will not be changed after any cross-configuration result has be
 | 5, Factor A | exact duplicate rows | A row is an exact duplicate if all model features and the label match an earlier row; the first is kept. Rows with identical features but different labels are all kept. | Label conflicts stay in the data and are reported. |
 | 8 | within-configuration noise floor | The noise-floor split is fixed (seed 42), so variation caused by different splits is not part of it. | Stated as a limitation; the noise floor covers training seed, background sample and explanation sample only. |
 | 11 | test set not used for tuning | All development runs, the noise floor and both thresholds used validation data only. The test set has not been touched. | None. |
+
+---
+
+## 19. Amendment 2 — Feature clusters and treatment of absent features
+
+**Date:** 2026-12-18. Written after the exploratory sweep (24 runs of Random Forest with class weights, 3 seeds) had been examined at feature level (validation macro-F1 per cell, SHAP rankings, factor comparisons), and before any cluster-level result was computed. It changes no hypothesis, no threshold (N = 12, X = 0.06) and no earlier decision.
+
+### 19.1 Feature clusters (frozen)
+
+- Features are grouped by hierarchical clustering on the distance 1 - |Spearman correlation|, computed on the deduplicated, Destination-Port-dropped, 500,000-row reference population (seed 42; feature values only, no labels), average linkage, cut at distance 0.10.
+- Result: 66 features in 32 clusters, stored in `results/analysis/feature_clusters.csv`. The clusters are fixed for all configurations and models and are not recomputed per configuration. Destination Port is its own cluster wherever it is present.
+- Cluster score: the sum of the members' mean |SHAP| values (an upper bound of the exact cluster attribution; exact per-row cluster sums will be stored for later runs).
+- Cluster-level noise floor: the same three measures (Spearman, Kendall, top-10 Jaccard) on cluster rankings of the 10 training-seed noise-floor runs. Cluster-level comparisons test H1 and H2 descriptively and do not use N or X.
+
+### 19.2 Features absent under a control
+
+Criterion (i) is defined only for features present in both the conventional and the controlled configuration. A feature removed by the control itself (Destination Port, dropped in the controlled setting) is classified by criteria (ii) and (iii) only. For it, criterion (ii) is the change in mean validation macro-F1 between the port-included and port-dropped configurations with all other controls applied. Its rank in the conventional configurations is reported descriptively.
