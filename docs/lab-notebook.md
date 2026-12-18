@@ -211,3 +211,20 @@ Destination Port has rank 1 in all four port-included cells (mean |SHAP| 0.038-0
 Caveats: exploratory (3 seeds, one model, one imbalance setting, subsample dilutes grouping leakage); the "below noise floor" flag is a screen, not the permutation test; near-twin features (Total Length of Bwd Packets / Subflow Bwd Bytes, Avg Bwd Segment Size / Bwd Packet Length Mean) split SHAP credit, so cluster-level attribution is needed before interpreting rank swaps; thresholds N = 12 and X = 0.06 were not applied here.
 
 Open: define how artefact criterion (i) treats a feature that is absent in the controlled configuration (Destination Port) and record it as Amendment 2 before the full-data runs; add SMOTE and XGBoost; cluster-level SHAP; mechanics table (Init_Win_bytes_*, packet-length features, port).
+
+## 2026-12-18 - Cluster-level explanation comparison (exploratory)
+
+Code: `src/feature_clusters.py`, `tests/test_feature_clusters.py`, `scripts/build_feature_clusters.py`, `scripts/cluster_effects.py`. Clusters frozen in pre-registration Amendment 2 (commit 31f4041): 66 features in 32 clusters (1 - |Spearman| distance, average linkage, cut 0.10, computed on the deduplicated, port-dropped 500,000-row seed-42 population, features only). Cluster score = sum of members' mean |SHAP| (upper bound of the exact cluster attribution). Outputs in `results/analysis/` (feature_clusters.csv, cluster_noise_floor_*, cluster_pairs.csv, cluster_summary.csv).
+
+Cluster-level noise floor (45 pairs per source; Spearman mean / min, top-10 Jaccard min): training seed 0.985 / 0.967, 0.818; background sample 0.991 / 0.983, 0.818; explanation sample 0.9986 / 0.9963, 1.0.
+
+Matched pairs (12 per factor, controlled vs conventional; flag = Spearman below 0.967 or top-10 Jaccard below 0.818):
+- duplicates: Spearman mean 0.916 (min 0.861), Kendall mean 0.780 (min 0.698), Jaccard mean 0.649 (min 0.538); 12/12 below the floor (12/12 at feature level).
+- destination_port: Spearman 0.952 (min 0.910), Kendall 0.841 (min 0.750), Jaccard 0.770 (min 0.667); 8/12 below (11/12 at feature level).
+- split: Spearman 0.980 (min 0.964), Kendall 0.901 (min 0.847), Jaccard 0.823 (min 0.667); 3/12 below (5/12 at feature level).
+
+Observations: cluster C05 (10 backward byte/size features: Total Length of Bwd Packets, Bwd Packet Length Max/Mean, Max Packet Length, Packet Length Mean/Std/Variance, Average Packet Size, Avg Bwd Segment Size, Subflow Bwd Bytes) is rank 1 in all 8 cells at seed 0. Destination Port is rank 2 among 33 clusters in all four port-included cells (rank 1 as a single feature). With duplicates kept the next clusters are C03/C04 and C27 (Init_Win_bytes_forward); with duplicates removed C03/C10 and C28 (Init_Win_bytes_backward). Grouping twins removed part of the apparent shift for the port (11 -> 8 pairs) and split (5 -> 3) but none for duplicates.
+
+Caveats: exploratory (3 seeds, Random Forest + class weights only); pairs also differ in the scored validation rows, so macro-F1 and ranking differences are descriptive and do not isolate causal effects; the 500,000-row subsample dilutes the grouping leakage that the split control targets (random split shared about 18,000 groups here vs 167,823 on the full data); thresholds N and X were not applied; the flag uses the minimum of 45 noise-floor pairs. Unexplained: why Fwd PSH Flags clusters with SYN Flag Count and RST Flag Count with ECE Flag Count (to check for the mechanics table).
+
+Next: SMOTE and XGBoost stages, then the full-data 10-seed headline cells and the permutation test; mechanics table; start thesis prose (weekly writing not yet started).
