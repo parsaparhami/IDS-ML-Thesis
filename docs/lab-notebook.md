@@ -176,3 +176,38 @@ DECISION (gate criterion from thesis-plan-v2: Spearman consistently above 0.9 un
 Limitations to carry into the thesis: single reference configuration; the split seed is fixed, so variation caused by different splits or training subsets is not part of this noise floor; rankings are over 66 individually ranked, partly correlated features (cluster-level attribution still to be done); 500,000-row subsample, not the full data.
 
 Next: review the script, commit, fill and freeze the artefact-criterion thresholds N and X in docs/pre-registration.md from these numbers, then the exploratory sweep.
+
+## 2026-12-17 - Pre-registration thresholds, split comparison and grouping statistics
+
+### Thresholds frozen (pre-registration Amendment 1, commit 29d0fa4)
+- N = 12 rank positions: 95th percentile of absolute rank differences between reseeded models of the reference configuration (66 features x 45 pairs = 2,970 differences; median 2, 90th percentile 9, 99th percentile 17, maximum 26). Among the 17 features with mean rank 20 or better, the 95th percentile is 6 (observation only, not used).
+- X = 0.06 percentage points of macro-F1: twice the sample standard deviation over seeds 0-9 of the reference configuration (500,000-row subsample, validation set). Per-seed macro-F1 ranged from 99.656 % to 99.758 %, mean 99.7010 %, standard deviation 0.0278.
+- Scripts: `scripts/compute_n_threshold.py`, `scripts/compute_x_threshold.py`. No cross-configuration result existed when these were fixed.
+
+### Random vs group split on the real data (seed 42, all 2,827,876 rows, before duplicate removal; `scripts/check_splits.py`, output in `results/split_check.txt`)
+- Random stratified split: train 1,696,725 / validation 565,575 / test 565,576 rows (60 / 20 / 20 %). Five-tuple groups shared between train and test: 167,823; train and validation: 168,227; validation and test: 86,864. Took 10.6 s.
+- Group split (StratifiedGroupKFold, 5 folds then 4): train 1,696,738 / validation 565,578 / test 565,560 rows. Groups shared: 0 for all three pairs. Took 640.6 s, so splits must be cached for the many-run stages.
+- Rare classes (train / validation / test): Infiltration 22/7/7 random, 24/5/7 group; SQL Injection 13/4/4 random, 12/4/5 group; Heartbleed 7/2/2 random, 11/0/0 group. Under the group split all 11 Heartbleed flows are in training, so Heartbleed cannot be evaluated; reported, not fixed.
+
+### Grouping statistics (`identified_flows.parquet`, 67 default features with Destination Port; `scripts/measure_groups.py`, also in `docs/data_preparation_log.md`)
+- 1,456,266 distinct five-tuples; 983,760 (68 %) have exactly one flow. Flows per group: median 1, mean 1.94, 90th percentile 2, 99th percentile 17, maximum 1,184.
+- 307,618 rows duplicate the features of an earlier row, in 95,405 groups; 696 of these groups contain more than one label. With Destination Port dropped, duplicate removal (features plus label) removes 594,350 rows.
+
+Next: generalise `run.py` and the configs to the 16 configurations with cached splits; then the exploratory sweep (96 runs plus 24 corner runs).
+
+## 2026-12-18 - Exploratory sweep (RF + class weights) and factor effects
+
+Code: `src/grid.py`, `src/splitcache.py`, `src/sweep.py`, `scripts/sweep.py`, `src/factor_effects.py`, `scripts/factor_effects.py`, `configs/grid.yaml`. Setup: 8 cells (duplicates kept/removed x port included/dropped x random/group split), seeds 0-2, 24 runs, 500,000-row subsample, SHAP background 100 and 5,000 explained validation rows (same as the noise floor), validation set only. Total 8,627 s (about 6 min per run). Results in `results/sweep/`, analysis in `results/analysis/`.
+
+Performance (descriptive; the two runs of a pair can score different validation rows): cell mean macro-F1 99.68-99.81 %. Controlled minus conventional: duplicates removed -0.055 pp, port dropped -0.073 pp, group split -0.013 pp (seed standard deviation 0.028 pp). Random split shares 17,774-20,569 five-tuple groups between train and test at 500k rows (167,823 on the full data); group split shares 0.
+
+Explanation shift (12 matched pairs per factor; the port ranking is compared on the 66 common features; noise-floor minimums from a_training_seed: Spearman 0.9289, top-10 Jaccard 0.8182):
+- duplicates: Spearman mean 0.902 (min 0.823), Kendall mean 0.752, top-10 Jaccard mean 0.532 (min 0.429); 12/12 pairs below the noise floor.
+- destination_port: Spearman mean 0.928 (min 0.862), Kendall 0.796, Jaccard 0.738 (min 0.538); 11/12 below.
+- split: Spearman mean 0.965 (min 0.940), Kendall 0.856, Jaccard 0.779 (min 0.538); 5/12 below.
+
+Destination Port has rank 1 in all four port-included cells (mean |SHAP| 0.038-0.045), also under the group split. Seed-0 top features with duplicates kept: Init_Win_bytes_forward, Average Packet Size, Total Length of Bwd Packets, Init_Win_bytes_backward; with duplicates removed: Avg Bwd Segment Size, Bwd Packet Length Std, Bwd Packet Length Mean, Total Length of Bwd Packets.
+
+Caveats: exploratory (3 seeds, one model, one imbalance setting, subsample dilutes grouping leakage); the "below noise floor" flag is a screen, not the permutation test; near-twin features (Total Length of Bwd Packets / Subflow Bwd Bytes, Avg Bwd Segment Size / Bwd Packet Length Mean) split SHAP credit, so cluster-level attribution is needed before interpreting rank swaps; thresholds N = 12 and X = 0.06 were not applied here.
+
+Open: define how artefact criterion (i) treats a feature that is absent in the controlled configuration (Destination Port) and record it as Amendment 2 before the full-data runs; add SMOTE and XGBoost; cluster-level SHAP; mechanics table (Init_Win_bytes_*, packet-length features, port).

@@ -1,0 +1,14 @@
+factors:
+  duplicates: [kept, removed]
+  destination_port: [included, dropped]
+  split: [random, group]
+  imbalance: [class_weights, smote]
+models: [rf, xgb]
+seeds: [0, 1, 2]
+subsample: 500000
+shap:
+  background_n: 100
+  explain_n: 5000
+rf:
+  n_estimators: 100
+  class_weight: balanced
