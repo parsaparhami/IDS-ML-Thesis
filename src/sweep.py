@@ -2,6 +2,7 @@
 
 import platform
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -11,13 +12,28 @@ from sklearn.ensemble import RandomForestClassifier
 
 import explain
 import metrics
+from feature_clusters import PORT, cluster_attribution
+from resample import smote_resample
 from split import audit_overlap
+
+DEFAULT_CLUSTERS = Path(__file__).resolve().parent.parent / "results" / "analysis" / "feature_clusters.csv"
+
+
+def _exact_cluster_attribution(shap_values, feature_names, settings):
+    """Exact cluster attribution as a dict, or None when no matching cluster table exists."""
+    path = Path(settings.get("clusters_path", DEFAULT_CLUSTERS))
+    if not path.exists():
+        return None
+    clusters = pd.read_csv(path)
+    known = set(clusters["feature"]) | {PORT}
+    if not any(name in known for name in feature_names):
+        return None
+    table = cluster_attribution(shap_values, feature_names, clusters)
+    return {row.feature: float(row.mean_abs_shap) for row in table.itertuples()}
 
 
 def run_one(population, split, run, seed, settings):
     """Fit, evaluate, and explain one RF class-weight run without touching test rows."""
-    if run["imbalance"] == "smote":
-        raise NotImplementedError("SMOTE not implemented yet")
     if run["model"] == "xgb":
         raise NotImplementedError("XGBoost not implemented yet")
     if run["model"] != "rf":
@@ -25,12 +41,20 @@ def run_one(population, split, run, seed, settings):
     X, y, groups, info = population
     binary_y = metrics.binarize_labels(y)
     train_idx, val_idx = split["train"], split["val"]
+    X_train_real = X.iloc[train_idx]
+    y_train_real = binary_y[train_idx]
+    smote_info = None
+    if run["imbalance"] == "smote":
+        X_fit, y_fit, smote_info = smote_resample(X_train_real, y_train_real, seed)
+        class_weight = None
+    else:
+        X_fit, y_fit, class_weight = X_train_real, y_train_real, settings["class_weight"]
     model = RandomForestClassifier(
         n_estimators=settings["n_estimators"],
-        class_weight=settings["class_weight"], n_jobs=-1, random_state=seed,
+        class_weight=class_weight, n_jobs=-1, random_state=seed,
     )
     started = time.perf_counter()
-    model.fit(X.iloc[train_idx], binary_y[train_idx])
+    model.fit(X_fit, y_fit)
     fit_seconds = time.perf_counter() - started
     if list(model.classes_) != [0, 1]:
         raise ValueError(f"Expected model classes [0, 1], got {list(model.classes_)}")
@@ -53,12 +77,15 @@ def run_one(population, split, run, seed, settings):
     shap_values, expected_value = explain.shap_values_attack(model, background, X_explain)
     shap_seconds = time.perf_counter() - started
     ranking = explain.mean_abs_shap_ranking(shap_values, list(X_explain.columns))
+    cluster_exact = _exact_cluster_attribution(shap_values, list(X_explain.columns), settings)
 
     overlap = audit_overlap(groups, split)
     result = {
         "name": run["name"], "duplicates": run["duplicates"],
         "destination_port": run["destination_port"], "split": run["split"],
         "imbalance": run["imbalance"], "model": run["model"], "seed": int(seed),
+        "smote": smote_info,
+        "cluster_attribution": cluster_exact,
         "population": {key: info[key] for key in (
             "rows_before", "rows_after_duplicate_removal", "rows_after_subsample",
             "n_features", "fingerprint",

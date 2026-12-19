@@ -55,3 +55,30 @@ def cluster_ranking(ranking, clusters):
     return pd.DataFrame({"feature": ordered["cluster"].to_numpy(),
                          "mean_abs_shap": ordered["mean_abs_shap"].to_numpy(dtype=float),
                          "rank": np.arange(1, len(ordered) + 1)})
+
+def cluster_attribution(shap_values, feature_names, clusters):
+    """Exact cluster attribution: sum the members' SHAP values per row, then average the absolute value.
+
+    Unlike cluster_ranking (sum of the members' mean |SHAP|), members that push in opposite
+    directions cancel here. "Destination Port" is its own cluster. Ties are broken alphabetically.
+    Returns the columns feature (the cluster name), mean_abs_shap, rank.
+    """
+    values = np.asarray(shap_values, dtype=float)
+    names = list(feature_names)
+    if values.ndim != 2 or values.shape[1] != len(names):
+        raise ValueError("shap_values must be 2-D with one column per feature name")
+    if not np.isfinite(values).all():
+        raise ValueError("shap_values must contain only finite values")
+    mapping = dict(zip(clusters["feature"], clusters["cluster"]))
+    unknown = [name for name in names if name not in mapping and name != PORT]
+    if unknown:
+        raise ValueError(f"Features without a cluster: {unknown[:3]}")
+    labels = np.array([mapping.get(name, PORT) for name in names])
+    rows = []
+    for cluster in sorted(set(labels)):
+        total = values[:, labels == cluster].sum(axis=1)
+        rows.append((cluster, float(np.mean(np.abs(total)))))
+    ordered = sorted(rows, key=lambda item: (-item[1], item[0]))
+    return pd.DataFrame({"feature": [item[0] for item in ordered],
+                         "mean_abs_shap": [item[1] for item in ordered],
+                         "rank": np.arange(1, len(ordered) + 1)})

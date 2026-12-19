@@ -74,11 +74,31 @@ class TestSweep(unittest.TestCase):
                 sweep.run_one(self.population, self.split, self.run, 4, self.settings)
         self.assertEqual(captured["index"], list(self.split["train"]))
 
-    def test_unimplemented_conditions_raise(self):
-        for field, value in (("imbalance", "smote"), ("model", "xgb")):
-            run = {**self.run, field: value}
-            with self.assertRaises(NotImplementedError):
-                sweep.run_one(self.population, self.split, run, 4, self.settings)
+    def test_xgboost_is_not_implemented_yet(self):
+        run = {**self.run, "model": "xgb"}
+        with self.assertRaises(NotImplementedError):
+            sweep.run_one(self.population, self.split, run, 4, self.settings)
+
+    def test_smote_run_trains_on_resampled_rows_but_explains_real_rows(self):
+        imbalanced = pd.Series(np.where(self.X["f0"] > 1.0, "ATTACK", "BENIGN"))
+        population = (self.X, imbalanced, self.groups, self.population[3])
+        run = {**self.run, "imbalance": "smote", "name": "dup_kept_port_included_group_smote_rf"}
+        with patch.object(sweep.explain, "draw_background",
+                          wraps=sweep.explain.draw_background) as spy_background:
+            result, ranking = sweep.run_one(population, self.split, run, 4, self.settings)
+        json.dumps(result)
+        info = result["smote"]
+        self.assertGreater(info["synthetic_rows"], 0)
+        self.assertEqual(info["original_rows"], len(self.split["train"]))
+        self.assertEqual(info["final_rows"], info["original_rows"] + info["synthetic_rows"])
+        self.assertTrue(set(result["background_indices"]).issubset(set(self.split["train"])))
+        self.assertTrue(set(result["explanation_indices"]).issubset(set(self.split["val"])))
+        self.assertEqual(len(spy_background.call_args.args[0]), len(self.split["train"]))
+        self.assertEqual(len(ranking), 5)
+
+    def test_class_weight_run_has_no_smote_info(self):
+        result, _ = sweep.run_one(self.population, self.split, self.run, 4, self.settings)
+        self.assertIsNone(result["smote"])
 
     def test_resume_metadata_match_and_mismatch(self):
         expected = {key: self.run[key] for key in self.run}

@@ -328,3 +328,28 @@ These thresholds will not be changed after any cross-configuration result has be
 ### 19.2 Features absent under a control
 
 Criterion (i) is defined only for features present in both the conventional and the controlled configuration. A feature removed by the control itself (Destination Port, dropped in the controlled setting) is classified by criteria (ii) and (iii) only. For it, criterion (ii) is the change in mean validation macro-F1 between the port-included and port-dropped configurations with all other controls applied. Its rank in the conventional configurations is reported descriptively.
+
+---
+
+## 20. Amendment 3 — SMOTE arm, exact cluster attribution, explanation output space
+
+**Date:** 2026-12-19. Written after the exploratory class-weight sweep (24 runs) had been examined and before any SMOTE or XGBoost run result exists. It changes no hypothesis, no threshold (N = 12, X = 0.06) and no cluster definition (Amendment 2).
+
+### 20.1 SMOTE arm (Factor D, level "SMOTE")
+
+- SMOTE is applied only to the real training rows of each run, after the split and after the duplicate and port treatment. Validation and test rows are never resampled.
+- Labels are binary (benign versus attack). Synthetic attack rows are generated until both classes have equal size (imbalanced-learn SMOTE, sampling_strategy "auto", k_neighbors = 5, random_state = the run seed).
+- Nearest neighbours are searched in standardized feature space (a StandardScaler fitted on that run's real training rows only). Synthetic rows are converted back to the original units, and all models train on original units.
+- Fractional values that SMOTE generates in flag and count columns are kept as generated (no rounding).
+- No class weights in the SMOTE arm (Random Forest class_weight none, XGBoost scale_pos_weight 1), so the imbalance is corrected once.
+- The SHAP background rows are drawn from the real training rows and the explained rows from the real validation rows, never from synthetic rows.
+- One shared function (`src/resample.py`) serves every model. Every result stores the original benign and attack counts, the number of synthetic rows, the final training size and the SMOTE time.
+- Limitations, to be reported: SMOTE interpolates between different attack types inside the binary attack class, and generated rows with fractional flag or count values are not necessarily physically valid flows.
+
+### 20.2 Exact cluster attribution
+
+From this amendment on, cluster-level attribution is the exact value: for each explained row the members' SHAP values are summed, the absolute value is taken, and it is averaged over the rows (stored as `cluster_attribution` in every run result). The sum of the members' mean |SHAP| used in the exploratory cluster analysis (section 19.1) is kept only for the first 24 runs and is labelled approximate. The cluster-level noise floor used in the headline analysis will be recomputed with the exact value, because the earlier noise-floor runs did not store per-row SHAP values.
+
+### 20.3 Explanation output space
+
+SHAP values for every model are computed on the probability scale (interventional TreeSHAP with a real-training-row background), so each value is a contribution to the model's attack probability. XGBoost uses the same setting. Before any XGBoost ranking is used, the additivity check (SHAP values plus the expected value equal the model's attack probability, tolerance 1e-6) must pass on the installed library versions; a failure will be investigated and recorded, and the explanation settings will not be switched
