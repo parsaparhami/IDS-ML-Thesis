@@ -260,3 +260,19 @@ Observations: duplicate removal shifts explanations in every pair at both levels
 Caveats: exploratory (3 seeds, Random Forest only); the two runs of a pair can score different validation rows, so differences are descriptive; macro-F1 is at its ceiling, so near-ties do not by themselves support H2; the 500,000-row subsample dilutes the grouping leakage targeted by the split control; the below-floor flag uses the minimum of 45 reseeding pairs; the seed-0 run-count warning in scripts/factor_effects.py is outdated (it expects 8).
 
 Next: XGBoost stage (SHAP additivity check on the installed versions first), Amendment 4 (headline design), pipeline-seed noise floor, then the headline runs.
+
+## 2026-12-20 - XGBoost sweep and per-model comparison (exploratory)
+
+Setup: 48 XGBoost runs (class-weight arm 357 s, SMOTE arm 711 s; fixed settings in pre-registration Amendment 4: 100 trees, depth 6, learning rate 0.1, hist; scale_pos_weight from training labels in the class-weight arm, 1 in the SMOTE arm; SHAP on the probability scale, background 100, 5,000 explained rows, about 15 s per run). `results/sweep` holds 96 runs (2 models x 2 imbalance arms x 8 cells x seeds 0-2). Additivity of XGBoost SHAP checked on the installed versions (tolerance 1e-6, unit test). Analysis: `scripts/model_summary.py` splits the matched-pair comparisons by model (outputs `results/analysis/model_feature_summary.csv`, `model_cluster_summary.csv`).
+
+Cluster level, pairs below the Random Forest training-seed noise floor (of 24), mean Spearman (min):
+- RF: duplicates 24 (0.921, 0.861), destination_port 16 (0.957, 0.910), split 7 (0.976, 0.932), imbalance 8 (0.977, 0.947).
+- XGB: duplicates 24 (0.876, 0.801), destination_port 24 (0.905, 0.792), split 18 (0.932, 0.851), imbalance 24 (0.924, 0.857).
+Feature level, pairs below the floor: RF 24 / 22 / 13 / 12; XGB 24 / 23 / 19 / 23.
+
+Pooled delta macro-F1 (controlled minus conventional, pp): RF duplicates -0.050, port -0.056, split -0.011, imbalance -0.017; XGB -0.066, -0.095, -0.008, -0.026.
+Destination Port: mean rank 1.0 in all RF port-included cells; XGB 1.67-2.33; mean |SHAP| 0.038-0.053 for both models.
+
+Observations: duplicate removal shifts explanations in every pair for both models; XGB explanations shift more than RF, but the flags use the RF noise floor and XGB with fixed settings has no training-seed randomness, so XGB's own noise floor (background sample, explanation sample, pipeline seed) must be measured before comparing; XGB loses more macro-F1 when the port is dropped (-0.095 pp pooled, above X = 0.06; RF -0.056); the port criterion will be judged at the fully controlled corner in the headline runs.
+
+Next: Amendment 5 (headline design: scope cuts, headline cells, common evaluation set and common explained rows, equivalence test for H2, per-model noise floors including the pipeline seed, cluster-level ablation, top-weighted rank measure, confirmatory test list), then the headline runs.

@@ -1,0 +1,69 @@
+﻿96 runs, 192 matched pairs; noise-floor minimums: Spearman 0.9289, top-10 Jaccard 0.8182
+
+Summary per factor (controlled vs conventional; delta in macro-F1 percentage points):
+                  pairs  delta_f1_mean  delta_f1_min  delta_f1_max  spearman_mean  spearman_min  kendall_mean  kendall_min  jaccard_mean  jaccard_min  below_noise_floor
+factor                                                                                                                                                                  
+duplicates           48        -0.0584       -0.1732        0.0297         0.8814        0.7040        0.7311       0.5506        0.5199       0.2500                 48
+destination_port     48        -0.0755       -0.1700        0.0362         0.9023        0.7412        0.7627       0.5814        0.6123       0.3333                 45
+split                48        -0.0093       -0.1144        0.0301         0.9344        0.7863        0.8121       0.6438        0.7020       0.4286                 32
+imbalance            48        -0.0210       -0.1167        0.0528         0.9148        0.7381        0.7892       0.6186        0.7316       0.4286                 35
+
+Note: differences in macro-F1 are descriptive only: the two runs of a pair can score different validation rows, so they do not isolate the causal effect of a factor.
+
+'Destination Port' in port-included cells (average over seeds):
+                                        rank  mean_abs_shap
+duplicates split  model imbalance                          
+kept       group  rf    class_weights 1.0000         0.0412
+                        smote         1.0000         0.0455
+                  xgb   class_weights 1.6667         0.0427
+                        smote         2.3333         0.0412
+           random rf    class_weights 1.0000         0.0447
+                        smote         1.0000         0.0498
+                  xgb   class_weights 1.6667         0.0474
+                        smote         1.6667         0.0467
+removed    group  rf    class_weights 1.0000         0.0398
+                        smote         1.0000         0.0450
+                  xgb   class_weights 1.6667         0.0526
+                        smote         2.3333         0.0463
+           random rf    class_weights 1.0000         0.0378
+                        smote         1.0000         0.0454
+                  xgb   class_weights 2.0000         0.0444
+                        smote         2.3333         0.0398
+
+Warning: expected 8 seed-0 runs, found 32
+
+Top 5 features per cell (seed 0):
+dup_kept_port_dropped_group_class_weights_rf: Init_Win_bytes_forward, Average Packet Size, Total Length of Bwd Packets, Init_Win_bytes_backward, Subflow Bwd Bytes
+dup_kept_port_dropped_group_class_weights_xgb: Init_Win_bytes_forward, Init_Win_bytes_backward, Bwd Packet Length Min, Bwd Packet Length Std, Bwd Packet Length Mean
+dup_kept_port_dropped_group_smote_rf: Init_Win_bytes_forward, Init_Win_bytes_backward, Subflow Bwd Bytes, Avg Bwd Segment Size, Min Packet Length
+dup_kept_port_dropped_group_smote_xgb: Init_Win_bytes_forward, Init_Win_bytes_backward, Bwd Packet Length Min, Bwd Packet Length Std, Average Packet Size
+dup_kept_port_dropped_random_class_weights_rf: Init_Win_bytes_forward, Init_Win_bytes_backward, Average Packet Size, Total Length of Bwd Packets, Subflow Bwd Bytes
+dup_kept_port_dropped_random_class_weights_xgb: Init_Win_bytes_forward, Init_Win_bytes_backward, Bwd Packet Length Min, Bwd Packet Length Std, Bwd Packet Length Mean
+dup_kept_port_dropped_random_smote_rf: Init_Win_bytes_forward, Init_Win_bytes_backward, Subflow Bwd Bytes, Min Packet Length, Total Length of Bwd Packets
+dup_kept_port_dropped_random_smote_xgb: Init_Win_bytes_forward, Init_Win_bytes_backward, Bwd Packet Length Std, Average Packet Size, PSH Flag Count
+dup_kept_port_included_group_class_weights_rf: Destination Port, Init_Win_bytes_forward, Average Packet Size, Init_Win_bytes_backward, Bwd Packet Length Std
+dup_kept_port_included_group_class_weights_xgb: Init_Win_bytes_backward, Init_Win_bytes_forward, Destination Port, Bwd Packet Length Std, Average Packet Size
+dup_kept_port_included_group_smote_rf: Destination Port, Init_Win_bytes_forward, Bwd Packet Length Min, Init_Win_bytes_backward, Total Length of Bwd Packets
+dup_kept_port_included_group_smote_xgb: Bwd Packet Length Min, Init_Win_bytes_backward, Init_Win_bytes_forward, Destination Port, Bwd Packet Length Std
+dup_kept_port_included_random_class_weights_rf: Destination Port, Init_Win_bytes_forward, Total Length of Bwd Packets, Init_Win_bytes_backward, Average Packet Size
+dup_kept_port_included_random_class_weights_xgb: Init_Win_bytes_backward, Destination Port, Init_Win_bytes_forward, Average Packet Size, Bwd Packet Length Std
+dup_kept_port_included_random_smote_rf: Destination Port, Init_Win_bytes_forward, Init_Win_bytes_backward, Average Packet Size, Total Length of Bwd Packets
+dup_kept_port_included_random_smote_xgb: Init_Win_bytes_forward, Destination Port, Init_Win_bytes_backward, Bwd Packet Length Std, Average Packet Size
+dup_removed_port_dropped_group_class_weights_rf: Avg Bwd Segment Size, Bwd Packet Length Std, Total Length of Bwd Packets, Bwd Packet Length Mean, Init_Win_bytes_backward
+dup_removed_port_dropped_group_class_weights_xgb: Init_Win_bytes_backward, Bwd Packet Length Std, Bwd Packet Length Mean, Init_Win_bytes_forward, Average Packet Size
+dup_removed_port_dropped_group_smote_rf: Init_Win_bytes_backward, Avg Bwd Segment Size, Bwd Packet Length Mean, Total Length of Bwd Packets, Average Packet Size
+dup_removed_port_dropped_group_smote_xgb: Init_Win_bytes_backward, Bwd Packet Length Std, Init_Win_bytes_forward, Total Length of Bwd Packets, Bwd Packet Length Mean
+dup_removed_port_dropped_random_class_weights_rf: Avg Bwd Segment Size, Total Length of Bwd Packets, Init_Win_bytes_backward, Bwd Packet Length Std, Subflow Bwd Bytes
+dup_removed_port_dropped_random_class_weights_xgb: Init_Win_bytes_backward, Bwd Packet Length Std, Init_Win_bytes_forward, Average Packet Size, Fwd Packet Length Max
+dup_removed_port_dropped_random_smote_rf: Init_Win_bytes_backward, Bwd Packet Length Std, Avg Bwd Segment Size, Bwd Packet Length Mean, Subflow Bwd Bytes
+dup_removed_port_dropped_random_smote_xgb: Init_Win_bytes_backward, Bwd Packet Length Std, Init_Win_bytes_forward, Average Packet Size, Packet Length Variance
+dup_removed_port_included_group_class_weights_rf: Destination Port, Total Length of Bwd Packets, Subflow Bwd Bytes, Bwd Packet Length Std, Avg Bwd Segment Size
+dup_removed_port_included_group_class_weights_xgb: Init_Win_bytes_backward, Destination Port, Bwd Packet Length Std, Init_Win_bytes_forward, Total Length of Bwd Packets
+dup_removed_port_included_group_smote_rf: Destination Port, Init_Win_bytes_backward, Subflow Bwd Bytes, Total Length of Bwd Packets, Bwd Packet Length Mean
+dup_removed_port_included_group_smote_xgb: Bwd Packet Length Std, Destination Port, Init_Win_bytes_backward, Init_Win_bytes_forward, Average Packet Size
+dup_removed_port_included_random_class_weights_rf: Destination Port, Init_Win_bytes_backward, Total Length of Bwd Packets, Average Packet Size, Subflow Bwd Bytes
+dup_removed_port_included_random_class_weights_xgb: Destination Port, Init_Win_bytes_backward, Bwd Packet Length Std, Average Packet Size, Init_Win_bytes_forward
+dup_removed_port_included_random_smote_rf: Destination Port, Init_Win_bytes_backward, Total Length of Bwd Packets, Bwd Packet Length Std, Fwd Packet Length Max
+dup_removed_port_included_random_smote_xgb: Destination Port, Init_Win_bytes_backward, Bwd Packet Length Std, Average Packet Size, Init_Win_bytes_forward
+
+Frozen thresholds (reminder only, not used here): N = 12 ranks, X = 0.06 percentage points.

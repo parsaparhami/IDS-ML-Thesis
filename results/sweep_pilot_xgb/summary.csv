@@ -1,0 +1,9 @@
+name,duplicates,destination_port,split,imbalance,model,seed,macro_f1,average_precision,fpr_at_tpr95,train_size,val_size,overlap_train_test,fit_seconds,shap_seconds
+dup_kept_port_dropped_group_class_weights_xgb,kept,dropped,group,class_weights,xgb,0,0.9932866498813169,0.9992916454872469,0.0003112356053532524,12000,4000,0,0.2566436999986763,0.3065376999984437
+dup_kept_port_dropped_random_class_weights_xgb,kept,dropped,random,class_weights,xgb,0,0.9921057170791627,0.99958192385885,0.0006224712107065049,12000,4000,221,0.2301287999980559,0.2949636000012106
+dup_kept_port_included_group_class_weights_xgb,kept,included,group,class_weights,xgb,0,0.9960528585395814,0.9993501041094422,0.0003112356053532524,12000,4000,0,0.23155620000034105,0.30524700000023586
+dup_kept_port_included_random_class_weights_xgb,kept,included,random,class_weights,xgb,0,0.9968392639277834,0.9995331816457044,0.0003112356053532524,12000,4000,221,0.226844799999526,0.2754705000006652
+dup_removed_port_dropped_group_class_weights_xgb,removed,dropped,group,class_weights,xgb,0,0.9897689724357848,0.9978892635259442,0.0,11999,4000,0,0.22899989999859827,0.2872294000007969
+dup_removed_port_dropped_random_class_weights_xgb,removed,dropped,random,class_weights,xgb,0,0.9960838046229707,0.9987695046983817,0.0,12000,4000,260,0.22740660000272328,0.2874935999971058
+dup_removed_port_included_group_class_weights_xgb,removed,included,group,class_weights,xgb,0,0.996439735401135,0.9988920267078771,0.00030084235860409147,11999,4000,0,0.223010499998054,0.25614370000039344
+dup_removed_port_included_random_class_weights_xgb,removed,included,random,class_weights,xgb,0,0.9982240502664812,0.9994222428180575,0.0006016847172081829,12000,4000,268,0.22901350000029197,0.2609616999980062

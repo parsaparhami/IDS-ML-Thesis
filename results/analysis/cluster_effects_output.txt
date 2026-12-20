@@ -1,0 +1,73 @@
+﻿66 features in 32 clusters (frozen in Amendment 2)
+
+Cluster-level noise floor (45 pairs per source):
+source            measure            mean     min      p5
+a_training_seed   spearman         0.9848  0.9670  0.9760
+a_training_seed   kendall          0.9220  0.8831  0.8960
+a_training_seed   top_k_jaccard    0.8828  0.8182  0.8182
+b_background      spearman         0.9908  0.9831  0.9853
+b_background      kendall          0.9436  0.9194  0.9234
+b_background      top_k_jaccard    0.9071  0.8182  0.8182
+c_explanation     spearman         0.9986  0.9963  0.9975
+c_explanation     kendall          0.9860  0.9718  0.9766
+c_explanation     top_k_jaccard    1.0000  1.0000  1.0000
+
+Cluster-level matched pairs (noise-floor minimums: Spearman 0.9670, top-10 Jaccard 0.8182):
+                  pairs  spearman_mean  spearman_min  kendall_mean  kendall_min  jaccard_mean  jaccard_min  below_cluster_noise_floor
+factor                                                                                                                               
+duplicates           48         0.8987        0.8006        0.7516       0.6371        0.6451       0.4286                         48
+destination_port     48         0.9309        0.7922        0.8084       0.6129        0.7343       0.5385                         40
+split                48         0.9539        0.8513        0.8541       0.6780        0.8006       0.5385                         25
+imbalance            48         0.9503        0.8574        0.8472       0.6976        0.7905       0.5385                         32
+
+Feature level vs cluster level (pairs below each level's own noise floor, means):
+                  below_feature  below_cluster  spearman_feature  spearman_cluster  jaccard_feature  jaccard_cluster
+factor                                                                                                              
+duplicates                   48             48            0.8814            0.8987           0.5199           0.6451
+destination_port             45             40            0.9023            0.9309           0.6123           0.7343
+split                        32             25            0.9344            0.9539           0.7020           0.8006
+imbalance                    35             32            0.9148            0.9503           0.7316           0.7905
+
+Cluster scores are sums of member mean |SHAP| values (an upper bound of the exact cluster attribution); differences are descriptive and N, X are not applied here.
+
+'Destination Port' as a cluster in port-included cells (mean rank among all clusters, over seeds):
+                   rank  clusters
+duplicates split                 
+kept       group   2.50     33.00
+           random  2.33     33.00
+removed    group   2.50     33.00
+           random  2.58     33.00
+
+Top 3 clusters per cell (seed 0):
+dup_kept_port_dropped_group_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C03 (Total Backward Packets, Bwd IAT Total +4); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1)
+dup_kept_port_dropped_group_class_weights_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C27 (Init_Win_bytes_forward); C28 (Init_Win_bytes_backward)
+dup_kept_port_dropped_group_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C03 (Total Backward Packets, Bwd IAT Total +4); C01 (Flow Duration, Flow Packets/s +3)
+dup_kept_port_dropped_group_smote_xgb: C27 (Init_Win_bytes_forward); C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C28 (Init_Win_bytes_backward)
+dup_kept_port_dropped_random_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1); C27 (Init_Win_bytes_forward)
+dup_kept_port_dropped_random_class_weights_xgb: C27 (Init_Win_bytes_forward); C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C28 (Init_Win_bytes_backward)
+dup_kept_port_dropped_random_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C06 (Fwd Packet Length Min, Min Packet Length); C03 (Total Backward Packets, Bwd IAT Total +4)
+dup_kept_port_dropped_random_smote_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C27 (Init_Win_bytes_forward); C28 (Init_Win_bytes_backward)
+dup_kept_port_included_group_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C27 (Init_Win_bytes_forward)
+dup_kept_port_included_group_class_weights_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C28 (Init_Win_bytes_backward); C27 (Init_Win_bytes_forward)
+dup_kept_port_included_group_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C27 (Init_Win_bytes_forward)
+dup_kept_port_included_group_smote_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C09 (Bwd Packet Length Min); C28 (Init_Win_bytes_backward)
+dup_kept_port_included_random_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1)
+dup_kept_port_included_random_class_weights_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C28 (Init_Win_bytes_backward); Destination Port (Destination Port)
+dup_kept_port_included_random_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1)
+dup_kept_port_included_random_smote_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C27 (Init_Win_bytes_forward); Destination Port (Destination Port)
+dup_removed_port_dropped_group_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C03 (Total Backward Packets, Bwd IAT Total +4); C10 (Bwd Packet Length Std)
+dup_removed_port_dropped_group_class_weights_xgb: C28 (Init_Win_bytes_backward); C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C10 (Bwd Packet Length Std)
+dup_removed_port_dropped_group_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C03 (Total Backward Packets, Bwd IAT Total +4); C28 (Init_Win_bytes_backward)
+dup_removed_port_dropped_group_smote_xgb: C28 (Init_Win_bytes_backward); C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C10 (Bwd Packet Length Std)
+dup_removed_port_dropped_random_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C28 (Init_Win_bytes_backward); C10 (Bwd Packet Length Std)
+dup_removed_port_dropped_random_class_weights_xgb: C28 (Init_Win_bytes_backward); C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C10 (Bwd Packet Length Std)
+dup_removed_port_dropped_random_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C03 (Total Backward Packets, Bwd IAT Total +4); C28 (Init_Win_bytes_backward)
+dup_removed_port_dropped_random_smote_xgb: C28 (Init_Win_bytes_backward); C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C10 (Bwd Packet Length Std)
+dup_removed_port_included_group_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1)
+dup_removed_port_included_group_class_weights_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C28 (Init_Win_bytes_backward); Destination Port (Destination Port)
+dup_removed_port_included_group_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1)
+dup_removed_port_included_group_smote_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); C10 (Bwd Packet Length Std); Destination Port (Destination Port)
+dup_removed_port_included_random_class_weights_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C28 (Init_Win_bytes_backward)
+dup_removed_port_included_random_class_weights_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C28 (Init_Win_bytes_backward)
+dup_removed_port_included_random_smote_rf: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C04 (Total Length of Fwd Packets, Fwd Packet Length Max +1)
+dup_removed_port_included_random_smote_xgb: C05 (Total Length of Bwd Packets, Bwd Packet Length Max +8); Destination Port (Destination Port); C28 (Init_Win_bytes_backward)
