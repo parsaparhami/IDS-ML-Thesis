@@ -375,3 +375,47 @@ RandomForestClassifier: n_estimators = 100, class_weight "balanced" in the class
 ### 21.3 Tuning
 
 No hyperparameter tuning is done in the exploratory sweep (all settings above are fixed). Whether the headline runs use validation-set tuning (plan section 4.2) will be decided and recorded in a later amendment before any headline run.
+
+---
+
+## 22. Amendment 5 — Headline design, scope and analysis plan
+
+**Date:** 2026-12-20. Written after the exploratory sweep (96 runs: Random Forest and XGBoost, class weights and SMOTE, seeds 0-2, 500,000-row subsample) had been examined and before any headline run exists. It changes no hypothesis, threshold (N = 12, X = 0.06), cluster definition or earlier rule.
+
+### 22.1 Title and scope
+
+The thesis title is the project title set in the official project definition: "Investigating the effect of leakage-controlled evaluation methods on the performance and explainability of machine learning models in network intrusion detection". The earlier working title is kept for the preprint. The study follows the official definition: models XGBoost, logistic regression, decision tree, random forest and MLP, metrics Macro-F1, PR-AUC (computed as Average Precision), false positive rate at a fixed detection rate and the confusion matrix, SHAP rankings across evaluation conditions, stability of explanations against randomness, and re-examination of shortcut candidates.
+
+- Random Forest and XGBoost carry the factorial design. Dummy (stratified), logistic regression, decision tree and MLP are run at two corner configurations only (fully conventional and fully controlled). The MLP is explained with a model-agnostic SHAP explainer (permutation explainer, probability scale); DeepSHAP is not used.
+- Not pursued, and reported as out of scope: experiments on the 7-class secondary task and the optional corrected-data arm. The multiclass metric function remains in the code.
+
+### 22.2 Headline cells (class-weight arm)
+
+Five cells, each run for Random Forest and XGBoost with seeds 0-9 on the full dataset (no subsampling):
+C0 conventional (duplicates kept, port included, random split); C1 duplicates removed; C2 port dropped; C3 group split; C4 fully controlled (duplicates removed, port dropped, group split). Each of C1-C3 differs from C0 in exactly one factor. The SMOTE arm remains exploratory (results from the 500,000-row sweep).
+
+### 22.3 Common evaluation set and common explained rows
+
+For each seed, a test set T is the group-by-five-tuple holdout (20% of the groups, stratified by label) of the deduplicated population. All five cells of that seed train on rows outside T's groups, apply their own duplicate, port and split treatment to those rows (the 80% remainder is split 75/25 into train and validation by the cell's own split protocol), and are scored on T once, at the end, with no tuning. For each cell the macro-F1 on its own validation set (in-protocol score) is also reported. The 5,000 explained rows are one stratified sample of T, identical for all cells of a seed; the SHAP background is 100 real training rows of the cell.
+
+### 22.4 H2: equivalence
+
+Two cells are "tied" if the 90% bootstrap interval (10,000 resamples over the 10 seeds) of the paired difference in macro-F1 on T lies inside +/- X = 0.06 percentage points (two one-sided tests). The false positive rate at 95% detection and Average Precision on T are reported alongside. H2 is supported for a pair of cells if they are tied and the explanation divergence is confirmed under 22.5.
+
+### 22.5 Explanation comparison and noise floor
+
+- Unit: exact cluster attribution (Amendment 3); feature-level results are secondary. Measures: Spearman correlation (primary), top-10 Jaccard overlap, weighted Kendall tau (scipy weightedtau, top-weighted); ranks over the 66 shared features or the 32 clusters (Destination Port compared on the shared features, per Amendment 2).
+- Noise floor: the similarities between the 10 seeds of the same cell (45 pairs per cell and model); these runs vary population, split, model, background and explained rows together. The component noise floors from the exploratory runs (training seed, background sample, explanation sample; Random Forest only) are reported as context. XGBoost's fixed settings have no training-seed randomness.
+- Test: for a pair of cells, the 100 cross-cell similarities are compared with the within-cell similarities by a permutation test (the cell labels of the 20 runs are shuffled, 10,000 permutations, statistic = difference in mean similarity).
+
+### 22.6 Confirmatory tests
+
+The confirmatory family has four tests, all on cluster-level Spearman with Holm correction at 0.05: Random Forest C0 vs C4, XGBoost C0 vs C4, Random Forest C0 vs C1, XGBoost C0 vs C1. All other comparisons are exploratory and labelled as such.
+
+### 22.7 Artefact criterion in practice
+
+Applied with the frozen N and X, per model: (i) a feature's mean rank over seeds in C4 minus its mean rank in C0 is greater than 12; (ii) retraining C4 without the feature's whole cluster lowers mean macro-F1 on T by less than 0.06 percentage points (this ablation is run only for features that meet (i)); (iii) no documented attack mechanism. Destination Port follows Amendment 2.
+
+### 22.8 Tuning and reporting
+
+No hyperparameter tuning in the headline runs (settings of Amendments 4 and 21.2); stated as a limitation. All cells, all seeds and both directions of every comparison are reported.
