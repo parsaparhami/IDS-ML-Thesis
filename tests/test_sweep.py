@@ -74,10 +74,6 @@ class TestSweep(unittest.TestCase):
                 sweep.run_one(self.population, self.split, self.run, 4, self.settings)
         self.assertEqual(captured["index"], list(self.split["train"]))
 
-    def test_xgboost_is_not_implemented_yet(self):
-        run = {**self.run, "model": "xgb"}
-        with self.assertRaises(NotImplementedError):
-            sweep.run_one(self.population, self.split, run, 4, self.settings)
 
     def test_smote_run_trains_on_resampled_rows_but_explains_real_rows(self):
         imbalanced = pd.Series(np.where(self.X["f0"] > 1.0, "ATTACK", "BENIGN"))

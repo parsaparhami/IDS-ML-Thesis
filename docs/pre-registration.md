@@ -353,3 +353,25 @@ From this amendment on, cluster-level attribution is the exact value: for each e
 ### 20.3 Explanation output space
 
 SHAP values for every model are computed on the probability scale (interventional TreeSHAP with a real-training-row background), so each value is a contribution to the model's attack probability. XGBoost uses the same setting. Before any XGBoost ranking is used, the additivity check (SHAP values plus the expected value equal the model's attack probability, tolerance 1e-6) must pass on the installed library versions; a failure will be investigated and recorded, and the explanation settings will not be switched
+
+---
+
+## 21. Amendment 4 — XGBoost settings and tuning status
+
+**Date:** 2026-12-20. Written before any XGBoost run result exists. It changes no hypothesis, threshold, cluster definition or earlier rule.
+
+### 21.1 XGBoost (fixed settings, no tuning)
+
+XGBClassifier (xgboost 3.2.0): n_estimators = 100, max_depth = 6, learning_rate = 0.1, tree_method = "hist", eval_metric = "logloss", n_jobs = -1, random_state = the run seed; every other parameter at the library default. No early stopping and no use of validation data during training.
+
+- Class-weight arm: scale_pos_weight = (number of benign training rows) / (number of attack training rows) of that run, computed from that run's real training labels only.
+- SMOTE arm (rules in Amendment 3): scale_pos_weight = 1.
+- Explanations: interventional TreeSHAP on the probability scale, background of 100 real training rows, 5,000 real validation rows explained (same as the Random Forest). The additivity check (SHAP values plus the expected value equal the model's attack probability, tolerance 1e-6) passed on the installed library versions on 2026-12-20 (unit test).
+
+### 21.2 Random Forest settings (for completeness)
+
+RandomForestClassifier: n_estimators = 100, class_weight "balanced" in the class-weight arm and none in the SMOTE arm, n_jobs = -1, random_state = the run seed; other parameters at the library default.
+
+### 21.3 Tuning
+
+No hyperparameter tuning is done in the exploratory sweep (all settings above are fixed). Whether the headline runs use validation-set tuning (plan section 4.2) will be decided and recorded in a later amendment before any headline run.

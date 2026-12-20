@@ -9,6 +9,7 @@ import pandas as pd
 import sklearn
 import shap
 from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
 
 import explain
 import metrics
@@ -16,6 +17,7 @@ from feature_clusters import PORT, cluster_attribution
 from resample import smote_resample
 from split import audit_overlap
 
+XGB_DEFAULTS = {"n_estimators": 100, "max_depth": 6, "learning_rate": 0.1, "tree_method": "hist"}
 DEFAULT_CLUSTERS = Path(__file__).resolve().parent.parent / "results" / "analysis" / "feature_clusters.csv"
 
 
@@ -34,9 +36,7 @@ def _exact_cluster_attribution(shap_values, feature_names, settings):
 
 def run_one(population, split, run, seed, settings):
     """Fit, evaluate, and explain one RF class-weight run without touching test rows."""
-    if run["model"] == "xgb":
-        raise NotImplementedError("XGBoost not implemented yet")
-    if run["model"] != "rf":
+    if run["model"] not in ("rf", "xgb"):
         raise ValueError(f"Unsupported model: {run['model']}")
     X, y, groups, info = population
     binary_y = metrics.binarize_labels(y)
@@ -46,13 +46,21 @@ def run_one(population, split, run, seed, settings):
     smote_info = None
     if run["imbalance"] == "smote":
         X_fit, y_fit, smote_info = smote_resample(X_train_real, y_train_real, seed)
-        class_weight = None
+        class_weight, positive_weight = None, 1.0
     else:
         X_fit, y_fit, class_weight = X_train_real, y_train_real, settings["class_weight"]
-    model = RandomForestClassifier(
-        n_estimators=settings["n_estimators"],
-        class_weight=class_weight, n_jobs=-1, random_state=seed,
-    )
+        positive_weight = float((y_train_real == 0).sum() / (y_train_real == 1).sum())
+    if run["model"] == "rf":
+        model = RandomForestClassifier(
+            n_estimators=settings["n_estimators"],
+            class_weight=class_weight, n_jobs=-1, random_state=seed,
+        )
+        model_params = {"n_estimators": int(settings["n_estimators"]), "class_weight": class_weight}
+    else:
+        params = {**XGB_DEFAULTS, **settings.get("xgb", {})}
+        model = XGBClassifier(**params, scale_pos_weight=positive_weight, n_jobs=-1,
+                              random_state=seed, eval_metric="logloss")
+        model_params = {**params, "scale_pos_weight": positive_weight}
     started = time.perf_counter()
     model.fit(X_fit, y_fit)
     fit_seconds = time.perf_counter() - started
@@ -85,6 +93,7 @@ def run_one(population, split, run, seed, settings):
         "destination_port": run["destination_port"], "split": run["split"],
         "imbalance": run["imbalance"], "model": run["model"], "seed": int(seed),
         "smote": smote_info,
+        "model_params": model_params,
         "cluster_attribution": cluster_exact,
         "population": {key: info[key] for key in (
             "rows_before", "rows_after_duplicate_removal", "rows_after_subsample",
