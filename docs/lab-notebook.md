@@ -238,3 +238,25 @@ Status document: `thesis-plan-v2_status-update-2026-12-18.pdf` (plan with a stat
 External review triage. Fix before the headline runs (Amendment 4): common leakage-free evaluation set and an equivalence test (TOST, margin X = 0.06) for H2, because the two runs of a pair score different rows and macro-F1 is saturated; add pipeline-seed variation (subsample, split, model; 10 seeds) to the noise floor and recompute it with exact cluster attribution; criterion (ii) removes the whole cluster; top-weighted rank measure next to the top-10 Jaccard overlap; a small pre-specified list of confirmatory tests; proposed scope cuts (drop MLP and DeepSHAP, headline RF and XGBoost on 4 cells x 10 seeds, RQ-4 on RF only, skip the 7-class task and the corrected-data arm). Parked for the writing stage: binary attack prevalence is 19.7 % (557,646 of 2,830,743), so the precision-recall argument is reworded and FPR at fixed TPR is the deployment-relevant metric; day-by-class table (15 labels) for defense question 1; port rationale in the checklist (ports proxy services and targets); headline-stage wording; five-tuple grouping controls only connection-level leakage; CIC-IDS2017 label and flow-construction errors as a threat to validity; SMOTE interpolates across attack types; re-check Moczkodan and Ragab and the novelty claim in January.
 
 Next: SMOTE pilot, then the 24 SMOTE runs; XGBoost stage; Amendment 4.
+
+## 2026-12-20 - SMOTE sweep and four-factor comparison (exploratory)
+
+Setup: 24 SMOTE runs (8 cells x seeds 0-2, 500,000-row subsample, SHAP background 100, 5,000 explained validation rows), 7,908 s; results in `results/sweep` (48 runs in total with the class-weight runs). SMOTE rules as in pre-registration Amendment 3. The SMOTE runs store the exact cluster attribution (`cluster_attribution` in each JSON); the 24 class-weight runs have only the sum-of-means approximation. 20,000-row pilot example: 11,999 real training rows (9,974 benign, 2,025 attack) plus 7,949 synthetic attack rows, 0.06 s. Analysis: `src/factor_effects.py` now has four factors (imbalance: class weights vs SMOTE); `scripts/factor_effects.py` and `scripts/cluster_effects.py` on 48 runs = 96 matched pairs (24 per factor, both imbalance arms pooled; delta = controlled minus conventional, for imbalance SMOTE minus class weights).
+
+Feature level (24 pairs; Spearman mean (min), top-10 Jaccard mean (min), pairs below the training-seed noise floor of Spearman 0.9289 / Jaccard 0.8182):
+- duplicates: delta macro-F1 -0.050 pp, Spearman 0.902 (0.823), Jaccard 0.484 (0.250), 24/24 below.
+- destination_port: -0.056 pp, 0.932 (0.862), 0.692 (0.429), 22/24.
+- split: -0.011 pp, 0.961 (0.886), 0.732 (0.538), 13/24.
+- imbalance: -0.017 pp, 0.953 (0.900), 0.769 (0.429), 12/24.
+
+Cluster level (cluster noise floor Spearman 0.9670 / Jaccard 0.8182; scores are sums of member mean |SHAP|):
+- duplicates: Spearman 0.921 (0.861), Kendall 0.784, Jaccard 0.650 (0.429), 24/24 below.
+- destination_port: 0.957 (0.910), 0.853, 0.772 (0.538), 16/24.
+- split: 0.976 (0.932), 0.895, 0.830 (0.667), 7/24.
+- imbalance: 0.977 (0.947), 0.897, 0.840 (0.667), 8/24.
+
+Observations: duplicate removal shifts explanations in every pair at both levels and in both imbalance arms while macro-F1 changes by at most about 0.1 pp; SMOTE vs class weights shifts explanations about as much as the split protocol; Destination Port is the rank-1 feature in all 8 port-included cells (mean |SHAP| 0.038-0.050) and the rank-2 cluster behind C05, which is rank 1 in all 16 cells at seed 0.
+
+Caveats: exploratory (3 seeds, Random Forest only); the two runs of a pair can score different validation rows, so differences are descriptive; macro-F1 is at its ceiling, so near-ties do not by themselves support H2; the 500,000-row subsample dilutes the grouping leakage targeted by the split control; the below-floor flag uses the minimum of 45 reseeding pairs; the seed-0 run-count warning in scripts/factor_effects.py is outdated (it expects 8).
+
+Next: XGBoost stage (SHAP additivity check on the installed versions first), Amendment 4 (headline design), pipeline-seed noise floor, then the headline runs.

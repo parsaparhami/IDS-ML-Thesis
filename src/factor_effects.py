@@ -5,9 +5,11 @@ import pandas as pd
 
 from stability import pairwise_stability
 
-FACTORS = ("duplicates", "destination_port", "split")
-CONVENTIONAL = {"duplicates": "kept", "destination_port": "included", "split": "random"}
-CONTROLLED = {"duplicates": "removed", "destination_port": "dropped", "split": "group"}
+FACTORS = ("duplicates", "destination_port", "split", "imbalance")
+CONVENTIONAL = {"duplicates": "kept", "destination_port": "included", "split": "random",
+                "imbalance": "class_weights"}
+CONTROLLED = {"duplicates": "removed", "destination_port": "dropped", "split": "group",
+              "imbalance": "smote"}
 PORT = "Destination Port"
 
 
@@ -23,7 +25,7 @@ def matched_pairs(runs):
         others = [name for name in FACTORS if name != factor]
         groups = {}
         for run in runs:
-            ident = (run["seed"], run["model"], run["imbalance"], *(run[name] for name in others))
+            ident = (run["seed"], run["model"], *(run[name] for name in others))
             groups.setdefault(ident, {})[run[factor]] = run
         for levels in groups.values():
             if CONVENTIONAL[factor] in levels and CONTROLLED[factor] in levels:

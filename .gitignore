@@ -9,3 +9,4 @@ data/
 # regenerable split-index caches
 results/sweep/splits/
 results/sweep_pilot/splits/
+results/*/splits/
