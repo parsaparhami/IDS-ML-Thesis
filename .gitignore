@@ -10,3 +10,4 @@ data/
 results/sweep/splits/
 results/sweep_pilot/splits/
 results/*/splits/
+results/*/tests/

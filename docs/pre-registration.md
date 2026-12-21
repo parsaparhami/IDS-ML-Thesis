@@ -419,3 +419,10 @@ Applied with the frozen N and X, per model: (i) a feature's mean rank over seeds
 ### 22.8 Tuning and reporting
 
 No hyperparameter tuning in the headline runs (settings of Amendments 4 and 21.2); stated as a limitation. All cells, all seeds and both directions of every comparison are reported.
+
+### 22.9 Implementation details fixed before the first headline run
+
+- The population from which T is drawn is deduplicated on the 66 features without Destination Port plus the label (the strictest duplicate definition), so T contains no duplicates under either feature set; duplicates are detected with a 64-bit row hash.
+- Cells with duplicates removed also drop from their pool every row identical (same feature set and label) to a row of T. Cells with duplicates kept keep such copies; this is the leakage the duplicates factor measures.
+- The pool is split 75/25 into train and validation with the cell's own protocol; classes with fewer than four rows are merged for stratification only.
+- Seeds 0-9. All cells of a seed use the same T and the same explained rows (checked by digest in every result file). Pilot runs on subsamples are not reported as results.
