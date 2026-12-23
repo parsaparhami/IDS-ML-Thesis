@@ -426,3 +426,11 @@ No hyperparameter tuning in the headline runs (settings of Amendments 4 and 21.2
 - Cells with duplicates removed also drop from their pool every row identical (same feature set and label) to a row of T. Cells with duplicates kept keep such copies; this is the leakage the duplicates factor measures.
 - The pool is split 75/25 into train and validation with the cell's own protocol; classes with fewer than four rows are merged for stratification only.
 - Seeds 0-9. All cells of a seed use the same T and the same explained rows (checked by digest in every result file). Pilot runs on subsamples are not reported as results.
+
+---
+
+## 23. Amendment 6 — Sixth headline cell for the Destination Port rule
+
+**Date:** 2026-12-22. Written while the headline runs of Amendment 5 were in progress; only the seed-0 timing runs of C0 and C4 had been looked at. It changes no hypothesis, threshold or earlier rule.
+
+Amendment 2 defines criterion (ii) for Destination Port as the change in mean macro-F1 between the port-included and port-dropped configurations with all other controls applied. The five cells of Amendment 5 contain the port-dropped configuration (C4) but not its port-included counterpart. A sixth cell is added: **C5 = duplicates removed, port included, group split**, run for Random Forest and XGBoost with seeds 0-9 under the same rules as C0-C4 (sections 22.2-22.9). Criterion (ii) for Destination Port is then, per model, the mean macro-F1 on T of C4 minus that of C5; it holds if the absolute change is below X = 0.06 percentage points. C5 also enters the exploratory comparisons; the confirmatory family (22.6) is unchanged.

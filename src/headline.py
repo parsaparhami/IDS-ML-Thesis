@@ -23,6 +23,7 @@ CELLS = {
     "C2": {"duplicates": "kept", "destination_port": "dropped", "split": "random"},
     "C3": {"duplicates": "kept", "destination_port": "included", "split": "group"},
     "C4": {"duplicates": "removed", "destination_port": "dropped", "split": "group"},
+    "C5": {"duplicates": "removed", "destination_port": "included", "split": "group"},
 }
 
 
