@@ -1,0 +1,28 @@
+{
+  "model": "rf",
+  "cluster": "C23",
+  "removed_features": [
+    "PSH Flag Count"
+  ],
+  "seed": 6,
+  "n_features": 65,
+  "metrics_test": {
+    "macro_f1": 0.9977224804443301,
+    "average_precision": 0.9995610830601988,
+    "fpr_at_tpr95": 4.4806882337126984e-05,
+    "confusion_matrix": [
+      [
+        379092,
+        314
+      ],
+      [
+        207,
+        67081
+      ]
+    ]
+  },
+  "full_c4_macro_f1_test": 0.9978010320518133,
+  "loss_pp": 0.007855160748315715,
+  "test_set_digest": "8d59f32f5a7235a923d346224a26695d8d5836d4a17cb9cfed5a72c6584f0338",
+  "fit_seconds": 121.95223530000021
+}

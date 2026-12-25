@@ -1,0 +1,7 @@
+model,cluster,features,mean_loss_pp,ci_low,ci_high,n,criterion_ii_holds
+rf,C06,"Fwd Packet Length Min, Min Packet Length",0.0018699802792354614,-0.001323376993466241,0.00536977194697613,10,True
+rf,C23,PSH Flag Count,-5.2044867318024046e-05,-0.003199922548796752,0.0030531588957115607,10,True
+xgb,C09,Bwd Packet Length Min,-0.01007000063434349,-0.02384880229659048,0.004179008198692989,10,True
+xgb,C31,"Active Mean, Active Max, Active Min, Idle Mean, Idle Max, Idle Min",0.008690355907363667,-1.638502165957091e-05,0.018484477215531366,10,True
+xgb,C01,"Flow Duration, Flow Packets/s, Flow IAT Mean, Flow IAT Max, Fwd Packets/s",-0.016340023594578756,-0.02822771377048811,-0.005618703938967577,10,True
+xgb,C05,"Total Length of Bwd Packets, Bwd Packet Length Max, Bwd Packet Length Mean, Max Packet Length, Packet Length Mean, Packet Length Std, Packet Length Variance, Average Packet Size, Avg Bwd Segment Size, Subflow Bwd Bytes",0.010778080068605256,-0.0011774262849409411,0.022877996047807127,10,True

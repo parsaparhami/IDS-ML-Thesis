@@ -291,3 +291,16 @@ Fixed before any ablation run: clusters to ablate under criterion (ii) are RF C0
 Caveats: single dataset; fixed hyperparameters, no tuning; same-seed cross-cell pairs share T and the explained rows, so the permutation test is conservative; XGBoost explanations vary more across seeds; only the four confirmatory tests are multiplicity-corrected.
 
 Next: sixth cell C5 for the Destination Port rule (Amendment 6), cluster ablations, mechanics table for criterion (iii), rerun of the analysis, then writing.
+
+## 2026-12-25 - Cell C5, Destination Port rule, cluster ablations
+
+Runs: C5 (duplicates removed, port included, group split) for RF and XGBoost, seeds 0-9 (20 runs, 6,823 s; results/headline now 120 runs); cluster ablations (`src/ablation.py`, `scripts/ablation.py`): 60 retrainings of C4 without one cluster, seeds 0-9, 4,652 s, output in `results/ablation`. Analysis rerun with C5: `results/headline_analysis_output_c5.txt`.
+
+C5 macro-F1 on T: RF 99.837 (paired difference to C0 -0.021 pp [-0.023, -0.018], tied), XGB 99.775 (+0.006 [-0.003, +0.013], tied). Within-cell cluster Spearman: RF 0.9685 (min 0.938), XGB 0.9417 (min 0.888).
+Explanation shift, cluster-level Spearman (within-cell mean vs cross-cell mean, exploratory p-values): C0-C5 RF 0.9753 vs 0.9630 (p 0.0003), XGB 0.9570 vs 0.8385 (p 0.0003); C1-C5 RF 0.9709 vs 0.9715 (p 0.70), XGB 0.9363 vs 0.9386 (p 0.87); C0-C3 RF 0.9801 vs 0.9806 (p 0.78), XGB 0.9717 vs 0.9690 (p 0.03); C0-C2 RF 0.9803 vs 0.9764, XGB 0.9617 vs 0.9265.
+Destination Port rule (Amendments 2 and 6): C4 minus C5 macro-F1 on T = -0.0806 pp (RF) and -0.0804 pp (XGB); the absolute change exceeds X = 0.06, so criterion (ii) does not hold and the port is not classified as artefact-driven by the pre-registered rule (it is the top single feature by SHAP, and its removal costs about 0.08 pp).
+Criterion (ii) by cluster ablation (mean loss in macro-F1 on T when the cluster is removed from C4, 90% bootstrap interval; holds if below 0.06 pp): RF C06 0.0019 [-0.0013, 0.0054], RF C23 -0.0001 [-0.0032, 0.0031], XGB C09 -0.0101 [-0.0238, 0.0042], XGB C31 0.0087 [-0.0000, 0.0185], XGB C01 -0.0163 [-0.0282, -0.0056], XGB C05 0.0108 [-0.0012, 0.0229]. Criterion (ii) holds for all six clusters, including the dominant cluster C05: the information is substitutable by other features, so SHAP importance does not imply necessity and criterion (ii) does not discriminate in this dataset; the decision rests on criterion (iii).
+
+Interpretation: duplicate removal is the main driver of explanation shift (both models); the five-tuple group split alone, and the split after duplicate removal (C1 vs C5), does not shift explanations or performance; H2 holds for duplicate removal (C1 confirmatory, C5 exploratory). Caveats: five-tuple grouping is a weak control (source ports change per connection, 68 % of groups hold a single flow), so a null split effect may reflect coarse grouping; stricter grouping by IP pair is a parked sensitivity check; single dataset, fixed hyperparameters.
+
+Next: attack mechanics table (criterion iii) written and committed before it is applied to the eight candidates; then writing.

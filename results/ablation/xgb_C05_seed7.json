@@ -1,0 +1,37 @@
+{
+  "model": "xgb",
+  "cluster": "C05",
+  "removed_features": [
+    "Total Length of Bwd Packets",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Mean",
+    "Max Packet Length",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "Average Packet Size",
+    "Avg Bwd Segment Size",
+    "Subflow Bwd Bytes"
+  ],
+  "seed": 7,
+  "n_features": 56,
+  "metrics_test": {
+    "macro_f1": 0.9967198769216545,
+    "average_precision": 0.9997917417737685,
+    "fpr_at_tpr95": 2.6356920141167663e-05,
+    "confusion_matrix": [
+      [
+        378806,
+        601
+      ],
+      [
+        151,
+        67145
+      ]
+    ]
+  },
+  "full_c4_macro_f1_test": 0.9970981050788399,
+  "loss_pp": 0.03782281571853563,
+  "test_set_digest": "7c53233f197ab7447c6e3d1dce21054ac2b5eab3acc12e642db36ac1272e581a",
+  "fit_seconds": 7.081900600000154
+}

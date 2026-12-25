@@ -1,0 +1,28 @@
+{
+  "model": "xgb",
+  "cluster": "C09",
+  "removed_features": [
+    "Bwd Packet Length Min"
+  ],
+  "seed": 3,
+  "n_features": 65,
+  "metrics_test": {
+    "macro_f1": 0.9969856292187305,
+    "average_precision": 0.9998514847775404,
+    "fpr_at_tpr95": 1.0542768056467066e-05,
+    "confusion_matrix": [
+      [
+        378837,
+        570
+      ],
+      [
+        121,
+        67167
+      ]
+    ]
+  },
+  "full_c4_macro_f1_test": 0.9968556014413197,
+  "loss_pp": -0.013002777741077942,
+  "test_set_digest": "9bbd8939a5605b2f1a2ece8d5146908b848d28a34301381906bd07a74b83ba47",
+  "fit_seconds": 7.6623443000003135
+}

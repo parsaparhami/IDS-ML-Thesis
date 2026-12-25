@@ -1,0 +1,33 @@
+{
+  "model": "xgb",
+  "cluster": "C31",
+  "removed_features": [
+    "Active Mean",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Max",
+    "Idle Min"
+  ],
+  "seed": 1,
+  "n_features": 60,
+  "metrics_test": {
+    "macro_f1": 0.9967419180566413,
+    "average_precision": 0.9998567695091445,
+    "fpr_at_tpr95": 7.907076042350299e-06,
+    "confusion_matrix": [
+      [
+        378782,
+        625
+      ],
+      [
+        122,
+        67154
+      ]
+    ]
+  },
+  "full_c4_macro_f1_test": 0.9966991059764293,
+  "loss_pp": -0.0042812080211951375,
+  "test_set_digest": "fffe1fd14fffd0d90bbd74bb3164409507e016dffb223de0c700b23acc5262cd",
+  "fit_seconds": 8.18216029999985
+}

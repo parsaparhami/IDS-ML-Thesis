@@ -1,0 +1,29 @@
+{
+  "model": "rf",
+  "cluster": "C06",
+  "removed_features": [
+    "Fwd Packet Length Min",
+    "Min Packet Length"
+  ],
+  "seed": 9,
+  "n_features": 64,
+  "metrics_test": {
+    "macro_f1": 0.9973903117397047,
+    "average_precision": 0.9993783628903691,
+    "fpr_at_tpr95": 6.85283536063046e-05,
+    "confusion_matrix": [
+      [
+        379049,
+        356
+      ],
+      [
+        241,
+        67045
+      ]
+    ]
+  },
+  "full_c4_macro_f1_test": 0.9973596962566463,
+  "loss_pp": -0.0030615483058382686,
+  "test_set_digest": "0c0162fce75e19c1a8fd93bf27218ce552f5f8b1a2eb1bdfe5c469e1b314f36c",
+  "fit_seconds": 131.3527395000001
+}

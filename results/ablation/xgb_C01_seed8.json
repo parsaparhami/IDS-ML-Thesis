@@ -1,0 +1,32 @@
+{
+  "model": "xgb",
+  "cluster": "C01",
+  "removed_features": [
+    "Flow Duration",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Max",
+    "Fwd Packets/s"
+  ],
+  "seed": 8,
+  "n_features": 61,
+  "metrics_test": {
+    "macro_f1": 0.9975305388703356,
+    "average_precision": 0.9998788735104797,
+    "fpr_at_tpr95": 1.8450135872072028e-05,
+    "confusion_matrix": [
+      [
+        378906,
+        495
+      ],
+      [
+        71,
+        67217
+      ]
+    ]
+  },
+  "full_c4_macro_f1_test": 0.9969566230903992,
+  "loss_pp": -0.057391577993637366,
+  "test_set_digest": "f019274edfa44f0788943600c1b7fb24c14eab9d7bcb83284de2151116ebc2af",
+  "fit_seconds": 7.241471999999703
+}
